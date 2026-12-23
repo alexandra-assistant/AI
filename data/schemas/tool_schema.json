@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0.0",
+  "intent_tools": {
+    "weather": {
+      "description": "Текущая погода по городу или координатам",
+      "allowed_tools": ["weather.open_meteo.current", "weather.wttr.short", "weather.openweather.current"],
+      "required_arguments": ["city_or_coords"],
+      "fallback_order": ["weather.open_meteo.current", "weather.wttr.short"]
+    },
+    "forecast": {
+      "description": "Прогноз на несколько дней",
+      "allowed_tools": ["weather.open_meteo.daily", "weather.open_meteo.hourly", "weather.wttr.full"],
+      "required_arguments": ["city_or_coords", "days"],
+      "fallback_order": ["weather.open_meteo.daily", "weather.wttr.full"]
+    },
+    "image_generation": {
+      "description": "Генерация изображения по текстовому описанию",
+      "allowed_tools": ["image.pollinations.generate", "image.pollinations.size", "image.pollinations.model"],
+      "required_arguments": ["prompt"],
+      "fallback_order": ["image.pollinations.generate"],
+      "privacy": "Результат не сохраняется в облаке, остаётся на устройстве."
+    },
+    "translation": {
+      "description": "Перевод текста без ключа",
+      "allowed_tools": ["translate.mymemory.translate", "text.lingva.translate"],
+      "required_arguments": ["text", "source_lang", "target_lang"],
+      "fallback_order": ["translate.mymemory.translate", "text.lingva.translate"]
+    },
+    "currency": {
+      "description": "Курсы фиатных валют",
+      "allowed_tools": ["finance.currency_jsdelivr", "currency.frankfurter.latest", "finance.er_api.latest"],
+      "required_arguments": ["base", "target"],
+      "fallback_order": ["finance.currency_jsdelivr", "currency.frankfurter.latest"]
+    },
+    "crypto": {
+      "description": "Курсы криптовалют",
+      "allowed_tools": ["finance.coingecko.price", "finance.coindesk.bpi"],
+      "required_arguments": ["coin_id"],
+      "fallback_order": ["finance.coingecko.price", "finance.coindesk.bpi"]
+    },
+    "routing_and_poi": {
+      "description": "Поиск мест, POI и маршрутов",
+      "allowed_tools": ["geo.nominatim.search", "geo.overpass.poi", "geo.osrm.route"],
+      "required_arguments": ["city_or_coords", "query"],
+      "fallback_order": ["geo.nominatim.search", "geo.overpass.poi"],
+      "confirmation_required": true
+    },
+    "food": {
+      "description": "Рецепты и категории блюд",
+      "allowed_tools": ["food.mealdb.search", "food.mealdb.random", "food.mealdb.categories"],
+      "required_arguments": ["query_or_random"],
+      "fallback_order": ["food.mealdb.search", "food.mealdb.random"]
+    },
+    "knowledge": {
+      "description": "Справка по терминам и темам",
+      "allowed_tools": ["wiki.summary", "wiki.search", "books.openlibrary.search"],
+      "required_arguments": ["query"],
+      "fallback_order": ["wiki.summary", "wiki.search"]
+    }
+  },
+  "global_rules": {
+    "max_tool_calls_per_turn": 3,
+    "timeout_ms": 7000,
+    "retry_on_network_error": 1,
+    "prefer_no_key_apis": true,
+    "no_emoji_in_answers": true,
+    "svg_icons_only": true
+  }
+}
