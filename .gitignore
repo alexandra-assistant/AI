@@ -1,0 +1,32 @@
+# Секреты и окружение
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+service_account*.json
+
+# Модели и тяжёлые бинарники (хранятся в Supabase Storage)
+models/
+*.gguf
+*.onnx
+*.safetensors
+*.bin
+*.pt
+*.faiss
+
+# Локальные артефакты RAG и выгрузки
+local_brain/
+
+# Пользовательские файлы (остаются на устройстве)
+uploads/
+generated/
+exports/
+local_cache/
+
+# Логи и временные файлы
+*.log
+__pycache__/
+.venv/
+node_modules/
+.DS_Store
