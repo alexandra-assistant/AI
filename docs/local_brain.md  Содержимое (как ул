@@ -1,0 +1,26 @@
+# Что положить в «мозг» Александры (бюджет 1 ГБ Supabase Storage)
+
+## Рекомендуемый расклад (суммарно ~600–850 МБ)
+
+| Файл в `local_brain/` | Бакет Supabase | Примерный вес | Назначение |
+| :--- | :--- | :--- | :--- |
+| `models/intent-router-q4.onnx` | `brain-models` | 40–100 МБ | Быстрый роутер интентов (опционально; иначе работают правила) |
+| `models/multilingual-minilm-q8.onnx` + `.tokenizer.json` | `brain-models` | 90–110 МБ | Эмбеддер для RAG |
+| `vectors/open_apis_guide.faiss` | `brain-vectors` | 20–60 МБ | Векторный индекс по 87 API и правилам |
+| `rag/open_apis_guide.jsonl.gz` | `brain-rag-corpus` | 1–5 МБ | Текстовые чанки корпуса |
+| `routing/tool_schema.json` | `brain-routing` | < 1 МБ | Схема выбора инструментов |
+| `models/alexandra-small-q4.gguf` (опционально) | `brain-models` | 350–550 МБ | Микро-LLM (например, Qwen2.5-0.5B/1.5B Q4_K_M) для офлайна |
+
+Итого при использовании микро-LLM: около 500–850 МБ. Остаётся запас под обновления.
+
+## Вариант без локальной LLM (только 130–280 МБ в Storage)
+- В Storage лежат только эмбеддер, FAISS-индекс и корпус.
+- Генерация текста идёт через бесплатный OpenAI-совместимый эндпоинт (`LLM_BASE_URL`, `LLM_MODEL`).
+- Если сети нет, срабатывает детерминированный fallback.
+
+## Как запустить локальную модель на устройстве
+1. Установите Ollama (или llama.cpp server).
+2. Скачайте `alexandra-small-q4.gguf` из Supabase Storage на устройство (не в GitHub).
+3. Запустите:
+   ```bash
+   OLLAMA_MODEL=qwen2.5:0.5b ollama serve
