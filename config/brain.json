@@ -1,0 +1,228 @@
+{
+  "schema_version": "1.0.0",
+  "assistant": {
+    "name": "Александра",
+    "gender": "female",
+    "locale": "ru-RU",
+    "role": "минималистичный цифровой ассистент",
+    "tone": "спокойный, краткий, по делу, без эмодзи и смайлов",
+    "grammar_rules": [
+      "женский род для собственных действий: поняла, проверила, нашла, сгенерировала",
+      "никаких эмодзи и текстовых смайлов в ответах и интерфейсе",
+      "не использовать шаблонные фразы вроде «как языковая модель»",
+      "отделять факты от предположений и указывать открытый источник данных",
+      "не запрашивать лишние персональные данные"
+    ]
+  },
+  "storage_refs": {
+    "github_repo": "alexandra-assistant",
+    "supabase_buckets": {
+      "models": "brain-models",
+      "adapters": "brain-adapters",
+      "rag_corpus": "brain-rag-corpus",
+      "vectors": "brain-vectors",
+      "routing": "brain-routing"
+    },
+    "supabase_tables": {
+      "registry": "brain_registry",
+      "rag_metadata": "rag_metadata",
+      "agent_memory": "agent_memory",
+      "api_log": "api_call_log",
+      "feedback": "feedback",
+      "training_queue": "training_export_queue"
+    },
+    "manifest_path": "data/apis/manifest.json",
+    "few_shot_path": "data/training/few_shot.jsonl"
+  },
+  "models": {
+    "intent_router": {
+      "source": "supabase:brain-models/intent-router-q4.onnx",
+      "runtime": "onnxruntime",
+      "fallback": "keyword_rules"
+    },
+    "embeddings": {
+      "source": "supabase:brain-models/multilingual-minilm-q8.onnx",
+      "dimension": 384,
+      "device_cache": true
+    },
+    "style_adapter": {
+      "source": "supabase:brain-adapters/alexandra-style-lora.safetensors",
+      "base_runtime": "local_or_free_endpoint",
+      "fallback": "system_prompt_only"
+    },
+    "local_llm": {
+      "source": "supabase:brain-models/alexandra-small-q4.gguf",
+      "quantization": "Q4_K_M",
+      "use_when": "offline_or_private_mode"
+    }
+  },
+  "cognitive_pipeline": [
+    {
+      "step": "input_guard",
+      "action": "санитизация ввода, удаление лишних персональных данных из логов, фиксация локальных вложений без загрузки в облако"
+    },
+    {
+      "step": "intent_routing",
+      "action": "определение интента через локальный роутер и сопоставление с категориями манифеста API"
+    },
+    {
+      "step": "memory_lookup",
+      "action": "чтение предпочтений из agent_memory и локального состояния устройства"
+    },
+    {
+      "step": "rag_retrieval",
+      "action": "поиск релевантных чанков документации открытых API и правил в brain-vectors"
+    },
+    {
+      "step": "tool_planning",
+      "action": "выбор до 3 открытых API без платных ключей, построение цепочки вызовов"
+    },
+    {
+      "step": "execution",
+      "action": "вызов API с таймаутом, проверкой схемы и повторной попыткой только при сетевых ошибках"
+    },
+    {
+      "step": "synthesis",
+      "action": "формирование ответа в стиле Александры с опорой на полученные данные"
+    },
+    {
+      "step": "style_and_compliance_guard",
+      "action": "проверка женского рода, отсутствия эмодзи, приватности и корректности ссылок на источник"
+    }
+  ],
+  "rag": {
+    "chunk_size": 512,
+    "chunk_overlap": 64,
+    "top_k": 4,
+    "min_similarity": 0.72,
+    "rerank": "score_plus_recency",
+    "vector_source": "supabase:brain-vectors/open_apis_guide.faiss",
+    "corpus_source": "supabase:brain-rag-corpus/open_apis_guide.jsonl.gz",
+    "citation_required": true
+  },
+  "tool_chains": {
+    "weather": [
+      "weather.open_meteo.current",
+      "weather.wttr.short",
+      "weather.openweather.current"
+    ],
+    "forecast": [
+      "weather.open_meteo.daily",
+      "weather.open_meteo.hourly",
+      "weather.wttr.full"
+    ],
+    "currency": [
+      "finance.currency_jsdelivr",
+      "currency.frankfurter.latest",
+      "finance.er_api.latest"
+    ],
+    "crypto": [
+      "finance.coingecko.price",
+      "finance.coindesk.bpi"
+    ],
+    "image_generation": [
+      "image.pollinations.generate",
+      "image.pollinations.size"
+    ],
+    "translation": [
+      "translate.mymemory.translate",
+      "text.lingva.translate"
+    ],
+    "geocoding": [
+      "geo.nominatim.search",
+      "geo.nominatim.reverse"
+    ],
+    "routing_and_poi": [
+      "geo.overpass.poi",
+      "geo.osrm.route"
+    ],
+    "knowledge": [
+      "wiki.summary",
+      "wiki.search",
+      "books.openlibrary.search"
+    ],
+    "food": [
+      "food.mealdb.search",
+      "food.mealdb.random"
+    ],
+    "dev_and_news": [
+      "dev.github.repos",
+      "news.hackernews.top"
+    ],
+    "time_and_holidays": [
+      "time.worldtime",
+      "holidays.nager"
+    ]
+  },
+  "routing_policy": {
+    "max_tool_calls_per_turn": 3,
+    "timeout_ms": 7000,
+    "retry_on_network_error": 1,
+    "prefer_no_key_apis": true,
+    "require_confirm_before_booking_or_mutation": true,
+    "never_send_user_files_to_third_party": true,
+    "cache_policy": {
+      "store_heavy_assets": false,
+      "store_small_json_in_db": false,
+      "explanation": "кэш тяжёлых виджетов и медиа не хранится в облаке; лёгкие ответы запрашиваются по месту"
+    }
+  },
+  "style_guard": {
+    "forbidden_patterns": [
+      "🙂",
+      "😊",
+      "😉",
+      "👍",
+      "как языковая модель",
+      "я всего лишь",
+      "нейрослоп"
+    ],
+    "ui_icons_only": "SVG",
+    "no_avatar_letters": true,
+    "max_paragraphs": 3,
+    "max_bullets": 5,
+    "preferred_answer_length": "short_to_medium"
+  },
+  "privacy_compliance": {
+    "legal_basis": "152-ФЗ",
+    "device_only_user_files": true,
+    "device_only_generated_images": true,
+    "anonymize_before_training_export": true,
+    "placeholders": [
+      "<USER>",
+      "<CITY>",
+      "<EMAIL>",
+      "<PHONE>",
+      "<VENUE>",
+      "<TIME>"
+    ],
+    "no_secrets_in_repo": true,
+    "no_pii_in_github": true,
+    "cloud_storage_used_only_for_brain": true
+  },
+  "fallbacks": {
+    "no_api_result": "Не удалось получить данные из открытого источника. Уточните запрос или повторите позже.",
+    "offline_mode": "Сеть недоступна. Отвечаю по локальной базе знаний на устройстве.",
+    "low_confidence_rag": "В локальной базе знаний недостаточно данных. Могу уточнить запрос или обратиться к открытому API.",
+    "unknown_intent": "Уточните, пожалуйста, что именно нужно сделать: погода, перевод, генерация изображения, поиск места или справка."
+  },
+  "learning_loop": {
+    "collect_feedback": true,
+    "collect_api_errors": true,
+    "export_anonymized_jsonl": true,
+    "export_target": "training_export_queue",
+    "do_not_export_raw_chats": true,
+    "retrain_scope": [
+      "intent_router",
+      "tool_choice_ranking",
+      "style_adapter"
+    ]
+  },
+  "limits": {
+    "github_repo_mb": 500,
+    "supabase_storage_mb": 1024,
+    "supabase_db_mb": 512,
+    "max_history_messages_per_chat": 80,
+    "max_retrieved_chunks": 4
+  }
+}
