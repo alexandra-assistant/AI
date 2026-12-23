@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Александра — Ассистент v3.3</title>
+  <title>Александра — Ассистент v3.5</title>
   <style>
     :root {
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
@@ -77,6 +77,7 @@
     .app {
       display: grid;
       grid-template-columns: 350px minmax(0, 1fr);
+      height: 100vh;
       height: 100dvh;
       max-height: 100dvh;
       width: 100vw;
@@ -171,7 +172,7 @@
       overflow-y: auto;
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
-      padding: 28px 22px 190px;
+      padding: 28px 22px 210px;
       scroll-behavior: smooth;
     }
     .container { max-width: 960px; margin: 0 auto; width: 100%; min-width: 0; }
@@ -236,6 +237,11 @@
     }
     .action-btn:hover { background: var(--bg-hover); color: var(--text); }
     .action-btn .svg-icon { width: 17px; height: 17px; }
+    .action-btn.speaking {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
 
     /* WIDGETS */
     .widget-box {
@@ -365,6 +371,12 @@
       border-top: 1px solid var(--border); padding-top: 18px;
       display: flex; flex-direction: column; gap: 12px;
     }
+    .checkbox-row {
+      display: flex; align-items: center; gap: 12px; font-size: 17px;
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 22px; height: 22px; accent-color: var(--accent);
+    }
 
     @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -375,7 +387,7 @@
         transform: translateX(-100%); opacity: 1;
       }
       .app.mobile-sidebar-open .sidebar { transform: translateX(0); }
-      .workspace { padding-bottom: 200px; }
+      .workspace { padding-bottom: 220px; }
     }
     @media (max-width: 640px) {
       html, body { font-size: 18px; }
@@ -388,7 +400,7 @@
 <div class="app" id="app">
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
-      <div class="brand">Александра<span class="brand-sub">v3.3 · trigram + fix</span></div>
+      <div class="brand">Александра<span class="brand-sub">v3.5 · voice 2.3×</span></div>
       <button class="icon-btn" id="collapseSidebarBtn" title="Свернуть">
         <svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
       </button>
@@ -410,7 +422,7 @@
     <div class="sidebar-footer">
       <div>
         <div class="profile-name">Александра</div>
-        <div class="profile-plan" id="brainStatus">триграммы · виджеты · API</div>
+        <div class="profile-plan" id="brainStatus">голос 2.3× · API · виджеты</div>
       </div>
       <div style="display:flex;gap:4px;">
         <button class="icon-btn" id="openSettingsBtn" title="Настройки">
@@ -432,6 +444,9 @@
         <span class="topbar-title" id="topbarTitle">Новый диалог</span>
       </div>
       <div class="topbar-right">
+        <button class="icon-btn" id="stopTtsTopBtn" title="Остановить озвучку" style="display:none">
+          <svg class="svg-icon" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        </button>
         <button class="icon-btn" id="clearChatBtn" title="Очистить чат">
           <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
         </button>
@@ -450,7 +465,10 @@
             <span class="composer-chip" id="pipelineChip">Триграммы → Классификация → Отдел → Проверка RU</span>
           </div>
           <div class="composer-bar-right">
-            <button class="icon-btn btn-mic" id="micBtn" title="Голосовой ввод" style="display:none">
+            <button class="icon-btn" id="speakLastBtn" title="Озвучить последний ответ (2.3×)">
+              <svg class="svg-icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            </button>
+            <button class="icon-btn btn-mic" id="micBtn" title="Говорить голосом" style="display:none">
               <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
             </button>
             <button class="btn-send" id="sendBtn" title="Отправить">
@@ -459,7 +477,7 @@
           </div>
         </div>
       </div>
-      <div class="composer-note">Работает напрямую в браузере. Файлы, память и изображения остаются на устройстве.</div>
+      <div class="composer-note">Работает напрямую в браузере. Озвучка 2.3×. Файлы и память остаются на устройстве.</div>
     </div>
   </main>
 </div>
@@ -477,12 +495,175 @@
 
 <script>
 const $ = (s) => document.querySelector(s);
-const STORAGE_KEY = 'alexandra_v33_state';
-const CUSTOM_RULES_KEY = 'alexandra_v33_custom_rules';
+const STORAGE_KEY = 'alexandra_v35_state';
+const CUSTOM_RULES_KEY = 'alexandra_v35_custom_rules';
 
 // ============================================================================
-// 1. СТЕММЕР + ТРИГРАММНЫЙ ДВИЖОК
+// 1. ОЗВУЧКА (StreamElements Tatyana -> Google TTS -> speechSynthesis, 2.3x)
 // ============================================================================
+const TTSDept = {
+  RATE: 2.3,
+  queue: [],
+  idx: 0,
+  playing: false,
+  currentBtn: null,
+  audioCtx: null,
+
+  splitText(text, maxLen = 180) {
+    const parts = [];
+    let buf = '';
+    const clean = String(text || '').replace(/https?:\/\/\S+/g, ' ').replace(/[*_`#]/g, '').replace(/\s+/g, ' ').trim();
+    if (!clean) return parts;
+    const sentences = clean.split(/(?<=[.!?;:])\s+/);
+    for (const s of sentences) {
+      let piece = s;
+      while (piece.length > maxLen) {
+        let cut = piece.lastIndexOf(' ', maxLen);
+        if (cut < maxLen * 0.4) cut = maxLen;
+        const chunk = piece.slice(0, cut).trim();
+        if (chunk) parts.push(chunk);
+        piece = piece.slice(cut).trim();
+      }
+      if ((buf + ' ' + piece).trim().length > maxLen) {
+        if (buf.trim()) parts.push(buf.trim());
+        buf = piece;
+      } else {
+        buf = (buf + ' ' + piece).trim();
+      }
+    }
+    if (buf.trim()) parts.push(buf.trim());
+    return parts;
+  },
+
+  urlStreamElements(t) {
+    return 'https://api.streamelements.com/kappa/v2/speech?voice=Tatyana&speed=100&text=' + encodeURIComponent(t);
+  },
+
+  urlGoogle(t) {
+    return 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ru&q=' + encodeURIComponent(t);
+  },
+
+  setSpeakingUI(on, btn) {
+    const topStop = $('#stopTtsTopBtn');
+    if (topStop) topStop.style.display = on ? 'grid' : 'none';
+    document.querySelectorAll('.speak-msg-btn').forEach(b => b.classList.remove('speaking'));
+    if (on && btn) {
+      btn.classList.add('speaking');
+      TTSDept.currentBtn = btn;
+    } else {
+      TTSDept.currentBtn = null;
+    }
+  },
+
+  stop() {
+    this.playing = false;
+    this.queue.forEach(a => { try { a.pause(); a.currentTime = 0; } catch {} });
+    this.queue = [];
+    this.idx = 0;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    this.setSpeakingUI(false);
+  },
+
+  speakWithAudioProvider(parts, urlMaker) {
+    return new Promise((resolve, reject) => {
+      this.queue = parts.map(t => {
+        const a = new Audio(urlMaker(t));
+        a.preload = 'auto';
+        a.playbackRate = this.RATE; // фиксированная скорость 2.3x
+        return a;
+      });
+      this.idx = 0;
+
+      const playNext = (i) => {
+        if (!this.playing) return resolve();
+        if (i >= this.queue.length) {
+          this.playing = false;
+          return resolve();
+        }
+        const a = this.queue[i];
+        a.onended = () => playNext(i + 1);
+        a.onerror = () => reject(new Error('Ошибка загрузки аудио'));
+        const p = a.play();
+        if (p && p.catch) {
+          p.catch(err => {
+            // Попытка выставить скорость после старта
+            try { a.playbackRate = this.RATE; } catch {}
+            reject(err);
+          });
+        }
+      };
+      playNext(0);
+    });
+  },
+
+  async speak(text, btn = null) {
+    const clean = String(text || '').trim();
+    if (!clean) return;
+    this.stop();
+    this.playing = true;
+    this.setSpeakingUI(true, btn);
+
+    const parts = this.splitText(clean, 180);
+
+    // 1. StreamElements Polly Tatyana
+    try {
+      await this.speakWithAudioProvider(parts, t => this.urlStreamElements(t));
+      if (this.playing) this.setSpeakingUI(false);
+      return;
+    } catch (e) {
+      if (!this.playing) return;
+    }
+
+    // 2. Google TTS
+    try {
+      await this.speakWithAudioProvider(parts, t => this.urlGoogle(t));
+      if (this.playing) this.setSpeakingUI(false);
+      return;
+    } catch (e) {
+      if (!this.playing) return;
+    }
+
+    // 3. Системный speechSynthesis
+    if ('speechSynthesis' in window) {
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = 'ru-RU';
+      u.rate = Math.min(this.RATE, 2.5);
+      u.pitch = 1.05;
+      const voices = window.speechSynthesis.getVoices();
+      const ruFemale = voices.find(v => v.lang.startsWith('ru') && /female|женск|alena|tatyana|milena/i.test(v.name))
+        || voices.find(v => v.lang.startsWith('ru'));
+      if (ruFemale) u.voice = ruFemale;
+      u.onend = () => this.setSpeakingUI(false);
+      u.onerror = () => this.setSpeakingUI(false);
+      window.speechSynthesis.speak(u);
+      return;
+    }
+
+    this.setSpeakingUI(false);
+  }
+};
+
+// ============================================================================
+// 2. ТЕКСТОВЫЕ УТИЛИТЫ
+// ============================================================================
+const TextTools = {
+  normalize(s) {
+    return (s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^а-яa-z0-9\s\-]/gi, ' ').replace(/\s+/g, ' ').trim();
+  },
+  tokens(s) {
+    const n = this.normalize(s);
+    return n ? n.split(' ').filter(Boolean) : [];
+  },
+  replaceWholeWords(text, pairs) {
+    let out = text;
+    for (const [from, to] of pairs) {
+      const re = new RegExp(`(^|[^а-яёa-z0-9])${from}(?=$|[^а-яёa-z0-9])`, 'gi');
+      out = out.replace(re, (_, p1) => p1 + to);
+    }
+    return out;
+  }
+};
+
 const Stemmer = {
   suffixes: [
     'иями','ями','ами','ого','его','ому','ему','ыми','ими','ая','яя','ое','ее','ые','ие',
@@ -502,20 +683,17 @@ const Stemmer = {
 };
 
 const TrigramEngine = {
-  normalize(s) {
-    return (s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^а-яa-z0-9\s\-]/gi, ' ').replace(/\s+/g, ' ').trim();
-  },
   wordTrigrams(word) {
     const w = '^' + word + '$';
     const out = [];
     for (let i = 0; i < w.length - 2; i++) out.push(w.slice(i, i + 3));
     return out;
   },
-  vectorize(text, useStem = true) {
-    const words = this.normalize(text).match(/[а-яa-z0-9\-]+/gi) || [];
+  vectorize(tokens, useStem = true) {
     const vec = {};
-    for (const raw of words) {
+    for (const raw of tokens) {
       const w = useStem ? Stemmer.stem(raw) : raw;
+      if (!w) continue;
       const tris = this.wordTrigrams(w);
       const weight = 1 / Math.sqrt(w.length + 1);
       for (const t of tris) vec[t] = (vec[t] || 0) + weight;
@@ -529,99 +707,98 @@ const TrigramEngine = {
     if (!n1 || !n2) return 0;
     return dot / (Math.sqrt(n1) * Math.sqrt(n2));
   },
-  phraseSimilarity(queryNorm, triggerNorm) {
-    if (!queryNorm || !triggerNorm) return 0;
-    if (queryNorm === triggerNorm) return 1;
+  sequenceSimilarity(qTokens, tTokens) {
+    if (!qTokens.length || !tTokens.length) return 0;
+    const qn = qTokens.join(' ');
+    const tn = tTokens.join(' ');
+    if (qn === tn) return 1;
 
-    const qWords = queryNorm.match(/[а-яa-z0-9\-]+/gi) || [];
-    const tWords = triggerNorm.match(/[а-яa-z0-9\-]+/gi) || [];
-    if (!qWords.length || !tWords.length) return 0;
-
-    if (queryNorm.includes(triggerNorm)) {
-      const ratio = triggerNorm.length / Math.max(queryNorm.length, triggerNorm.length);
-      return 0.84 + 0.16 * ratio;
+    if (tTokens.length <= qTokens.length) {
+      for (let i = 0; i <= qTokens.length - tTokens.length; i++) {
+        let ok = true;
+        for (let j = 0; j < tTokens.length; j++) {
+          if (qTokens[i + j] !== tTokens[j] && Stemmer.stem(qTokens[i + j]) !== Stemmer.stem(tTokens[j])) {
+            ok = false; break;
+          }
+        }
+        if (ok) {
+          const ratio = tTokens.length / qTokens.length;
+          return 0.85 + 0.15 * ratio;
+        }
+      }
     }
 
-    const qStems = qWords.map(w => Stemmer.stem(w));
-    const tStems = tWords.map(w => Stemmer.stem(w));
+    const qStems = qTokens.map(Stemmer.stem);
+    const tStems = tTokens.map(Stemmer.stem);
 
     let sum = 0;
-    for (let ti = 0; ti < tWords.length; ti++) {
+    for (let ti = 0; ti < tTokens.length; ti++) {
       let best = 0;
-      const tw = tWords[ti];
-      const ts = tStems[ti];
-      for (let qi = 0; qi < qWords.length; qi++) {
-        const qw = qWords[qi];
-        const qs = qStems[qi];
+      const tw = tTokens[ti], ts = tStems[ti];
+      for (let qi = 0; qi < qTokens.length; qi++) {
+        const qw = qTokens[qi], qs = qStems[qi];
         if (tw === qw || ts === qs) { best = 1; break; }
+        if (tw.length < 3 || qw.length < 3) continue;
         const tVec = {}; for (const g of this.wordTrigrams(ts)) tVec[g] = 1;
         const qVec = {}; for (const g of this.wordTrigrams(qs)) qVec[g] = 1;
         const cos = this.cosine(qVec, tVec);
         const lenPenalty = Math.min(ts.length, qs.length) / Math.max(ts.length, qs.length, 1);
-        const score = cos * (0.4 + 0.6 * lenPenalty);
+        const score = cos * (0.35 + 0.65 * lenPenalty);
         if (score > best) best = score;
       }
       sum += best;
     }
-    const wordLevel = sum / tWords.length;
-    const wholeVec = this.cosine(this.vectorize(queryNorm), this.vectorize(triggerNorm));
-    const lengthRatio = Math.min(queryNorm.length, triggerNorm.length) / Math.max(queryNorm.length, triggerNorm.length, 1);
-
-    return (0.7 * wordLevel + 0.3 * wholeVec) * (0.65 + 0.35 * lengthRatio);
+    const wordLevel = sum / tTokens.length;
+    const wholeVec = this.cosine(this.vectorize(qTokens), this.vectorize(tTokens));
+    const lengthRatio = Math.min(qTokens.length, tTokens.length) / Math.max(qTokens.length, tTokens.length, 1);
+    return (0.72 * wordLevel + 0.28 * wholeVec) * (0.65 + 0.35 * lengthRatio);
   },
-  softmax(scores, temp = 0.12) {
+  softmax(scores, temp = 0.1) {
     const max = Math.max(...scores);
     const exps = scores.map(s => Math.exp((s - max) / temp));
     const sum = exps.reduce((a, b) => a + b, 0) || 1;
     return exps.map(e => e / sum);
-  },
-  preprocess(raw) {
-    const norm = this.normalize(raw);
-    return { raw: (raw || '').trim(), norm, vector: this.vectorize(norm) };
   }
 };
 
 // ============================================================================
-// 2. ОЧИСТКА ВВОДНЫХ СЛОВ / ШУМА
+// 3. ОЧИСТКА ВВОДНЫХ СЛОВ
 // ============================================================================
 const FillerCleaner = {
-  leadingPatterns: [
-    /^(привет|приветик|прив|прев|здравствуй|здравствуйте|хай|hello|hi|hey|салют|алло|ау)[,!.\s-]+/i,
-    /^(добрый|доброе)\s+(день|вечер|утро)[,!.\s-]+/i,
-    /^(слушай|смотри|скажи|подскажи|пожалуйста|можешь|интересно|кстати|помоги|будь добра|будь любезна)[,!.\s-]+/i,
-    /^(а\s+)?(можешь|подскажи|скажи|узнай|проверь)[,!.\s-]+/i
-  ],
+  fillerTokens: new Set([
+    'привет','приветик','прив','прев','здравствуй','здравствуйте','здрасте','хай','hello','hi','hey','салют','алло','ау',
+    'добрый','доброе','день','вечер','утро','слушай','смотри','скажи','подскажи','пожалуйста','можешь','интересно','кстати','помоги',
+    'будь','добра','любезна','а','ну','вот','значит'
+  ]),
   strip(text) {
-    let out = (text || '').trim();
-    let changed = true;
-    while (changed) {
-      changed = false;
-      for (const re of this.leadingPatterns) {
-        const next = out.replace(re, '').trim();
-        if (next && next !== out) { out = next; changed = true; }
+    const rawTokens = (text || '').trim().split(/\s+/).filter(Boolean);
+    let i = 0;
+    while (i < rawTokens.length - 1) {
+      const clean = rawTokens[i].toLowerCase().replace(/[^а-яёa-z0-9]/gi, '');
+      if (this.fillerTokens.has(clean)) {
+        i++;
+      } else {
+        break;
       }
     }
-    return out;
+    const result = rawTokens.slice(i).join(' ').replace(/^[,!.\s-]+/, '').trim();
+    return result || (text || '').trim();
   }
 };
 
 // ============================================================================
-// 3. ПРОВЕРКА РУССКОГО ЯЗЫКА
+// 4. ПРОВЕРКА РУССКОГО ЯЗЫКА
 // ============================================================================
 const RussianCheckDept = {
-  femaleReplacements: [
-    [/\bнашёл\b/gi, 'нашла'], [/\bнашел\b/gi, 'нашла'],
-    [/\bпроверил\b/gi, 'проверила'], [/\bсделал\b/gi, 'сделала'],
-    [/\bпонял\b/gi, 'поняла'], [/\bсказал\b/gi, 'сказала'],
-    [/\bнаписал\b/gi, 'написала'], [/\bсоздал\b/gi, 'создала'],
-    [/\bподобрал\b/gi, 'подобрала'], [/\bполучил\b/gi, 'получила'],
-    [/\bувидел\b/gi, 'увидела'], [/\bпосмотрел\b/gi, 'посмотрела'],
-    [/\bготов\b/gi, 'готова'], [/\bуверен\b/gi, 'уверена'], [/\bрад\b/gi, 'рада']
+  femalePairs: [
+    ['нашёл','нашла'], ['нашел','нашла'], ['проверил','проверила'], ['сделал','сделала'],
+    ['понял','поняла'], ['сказал','сказала'], ['написал','написала'], ['создал','создала'],
+    ['подобрал','подобрала'], ['получил','получила'], ['увидел','увидела'], ['посмотрел','посмотрела'],
+    ['готов','готова'], ['уверен','уверена'], ['рад','рада']
   ],
-  typos: [
-    [/\bпрев\b/gi, 'привет'], [/\bпрв\b/gi, 'привет'],
-    [/\bздраствуй\b/gi, 'здравствуй'], [/\bпожалуста\b/gi, 'пожалуйста'],
-    [/\bспосибо\b/gi, 'спасибо'], [/\bсечас\b/gi, 'сейчас']
+  typoPairs: [
+    ['прев','привет'], ['прв','привет'], ['здраствуй','здравствуй'],
+    ['пожалуста','пожалуйста'], ['спосибо','спасибо'], ['сечас','сейчас']
   ],
   banned: ['как языковая модель', 'я всего лишь', 'нейрослоп'],
   knownCities: [
@@ -636,13 +813,13 @@ const RussianCheckDept = {
     t = t.replace(/[\u{1F300}-\u{1FAFF}\u{2700}-\u{27BF}\u{2600}-\u{26FF}]/gu, '');
     for (const b of this.banned) t = t.replace(new RegExp(b, 'gi'), '');
     t = t.replace(/\s+([,.!?;:])/g, '$1').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n');
-    for (const [re, rep] of this.typos) t = t.replace(re, rep);
-    for (const [re, rep] of this.femaleReplacements) t = t.replace(re, rep);
+    t = TextTools.replaceWholeWords(t, this.typoPairs);
+    t = TextTools.replaceWholeWords(t, this.femalePairs);
     t = t.trim();
     if (!t) return '';
     for (const city of this.knownCities) {
-      const re = new RegExp('\\b' + city.toLowerCase() + '\\b', 'gi');
-      t = t.replace(re, city);
+      const re = new RegExp(`(^|[^а-яёa-z])${city}(?=$|[^а-яёa-z])`, 'gi');
+      t = t.replace(re, (_, p1) => p1 + city);
     }
     t = t.charAt(0).toUpperCase() + t.slice(1);
     if (!/[.!?…]$/.test(t) && t.length > 2) t += '.';
@@ -653,7 +830,7 @@ const RussianCheckDept = {
     const local = this.localCorrect(text);
     try {
       const ctrl = new AbortController();
-      const tm = setTimeout(() => ctrl.abort(), 1200);
+      const tm = setTimeout(() => ctrl.abort(), 1000);
       const res = await fetch('https://api.languagetool.org/v2/check', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -678,14 +855,14 @@ const RussianCheckDept = {
 };
 
 // ============================================================================
-// 4. ПАМЯТЬ И КОНТЕКСТ
+// 5. ПАМЯТЬ И КОНТЕКСТ
 // ============================================================================
 const MemoryDept = {
   facts: {},
   load() {
-    try { this.facts = JSON.parse(localStorage.getItem('alexandra_memory_v33') || '{}'); } catch { this.facts = {}; }
+    try { this.facts = JSON.parse(localStorage.getItem('alexandra_memory_v35') || '{}'); } catch { this.facts = {}; }
   },
-  save() { localStorage.setItem('alexandra_memory_v33', JSON.stringify(this.facts)); },
+  save() { localStorage.setItem('alexandra_memory_v35', JSON.stringify(this.facts)); },
   normalizeCity(raw) {
     const map = {
       'москве': 'Москва', 'москва': 'Москва', 'тамбове': 'Тамбов', 'тамбов': 'Тамбов',
@@ -729,7 +906,7 @@ const ContextDept = {
 };
 
 // ============================================================================
-// 5. БАЗА INSTRUKCIA
+// 6. БАЗА INSTRUKCIA
 // ============================================================================
 const BUILTIN_FALLBACK = [
   {
@@ -750,7 +927,7 @@ const BUILTIN_FALLBACK = [
   {
     id: 'age_version', category: 'basic',
     triggers: ['сколько тебе лет','твой возраст','какая версия','твоя версия'],
-    answers: ['Мне 3.3 версии. Я цифровой ассистент Александра.','Активна версия 3.3.0 с триграммным ядром и виджетами.']
+    answers: ['Мне 3.5 версии. Я цифровой ассистент Александра.','Активна версия 3.5.0 с голосом 2.3x и виджетами.']
   },
   {
     id: 'thanks', category: 'basic',
@@ -789,16 +966,16 @@ const InstrukciaDept = {
 
     this.topics = rawTopics.map(t => ({
       ...t,
-      triggerNorms: (t.triggers || []).map(x => TrigramEngine.normalize(x)).filter(Boolean)
+      triggerTokenLists: (t.triggers || []).map(x => TextTools.tokens(x)).filter(arr => arr.length > 0)
     }));
   },
 
-  match(processed) {
-    if (!this.topics.length || !processed.norm) return null;
+  match(qTokens) {
+    if (!this.topics.length || !qTokens.length) return null;
     const scores = this.topics.map(topic => {
       let best = 0;
-      for (const tr of topic.triggerNorms) {
-        const sim = TrigramEngine.phraseSimilarity(processed.norm, tr);
+      for (const tTokens of topic.triggerTokenLists) {
+        const sim = TrigramEngine.sequenceSimilarity(qTokens, tTokens);
         if (sim > best) best = sim;
       }
       return best;
@@ -809,7 +986,7 @@ const InstrukciaDept = {
 
     const bestScore = scores[bestIdx];
     const bestProb = probs[bestIdx];
-    if (bestScore < 0.55 && bestProb < 0.58) return null;
+    if (bestScore < 0.62) return null;
 
     const topic = this.topics[bestIdx];
     const answers = (topic.answers && topic.answers.length) ? topic.answers : ['Поняла.'];
@@ -822,26 +999,27 @@ const InstrukciaDept = {
 };
 
 // ============================================================================
-// 6. ОТДЕЛ РАЗМЫШЛЕНИЯ / УТОЧНЕНИЙ
+// 7. РАЗМЫШЛЕНИЕ / УТОЧНЕНИЯ
 // ============================================================================
 const ThoughtDept = {
-  isDeclarative(text) {
-    const t = text.trim();
-    if (!t) return false;
+  isDeclarative(text, tokens) {
+    const t = (text || '').trim();
+    if (!t || tokens.length < 3) return false;
     if (/\?$/.test(t)) return false;
-    if (/^(нарисуй|сгенерируй|напиши|переведи|найди|покажи|скажи|посчитай|запомни)/i.test(t)) return false;
+    const first = tokens[0];
+    const commands = ['нарисуй','сгенерируй','напиши','переведи','найди','покажи','скажи','посчитай','запомни','расскажи','объясни','придумай','пошути','сделай','создай'];
+    if (commands.includes(first)) return false;
     return true;
   },
-  generateFollowUp(text, processed) {
+  generateFollowUp(text, tokens) {
     const t = text.toLowerCase();
     if (/погод|ясн|дожд|снег|тепл|холод|облач|солнеч/.test(t)) {
       if (/завтра/.test(t)) return 'Поняла. А послезавтра погода будет такой же? Могу проверить прогноз по Open-Meteo.';
       if (/сегодня/.test(t)) return 'Поняла. А завтра погода будет такой же? Могу уточнить прогноз.';
       return 'Поняла, что речь о погоде. Хотите, проверю прогноз на завтра или на 3 дня?';
     }
-    const stop = new Set(['это','очень','просто','будет','было','буду','меня','тебя','тебе','нам','вам','они','как','что','так','уже','ещё','еще','или','для','при','над','под','без','через','после','перед']);
-    const words = processed.norm.match(/[а-яa-z\-]+/gi) || [];
-    const candidates = words.filter(w => w.length > 3 && !stop.has(w));
+    const stop = new Set(['это','очень','просто','будет','было','буду','меня','тебя','тебе','нам','вам','они','как','что','так','уже','ещё','еще','или','для','при','над','под','без','через','после','перед','моя','мой','твоя','твой']);
+    const candidates = tokens.filter(w => w.length > 3 && !stop.has(w));
     candidates.sort((a, b) => b.length - a.length);
     const topic = candidates[0];
     const pool = [
@@ -855,7 +1033,7 @@ const ThoughtDept = {
 };
 
 // ============================================================================
-// 7. ПОГОДА
+// 8. ПОГОДА
 // ============================================================================
 const WeatherDept = {
   codeDesc(code) {
@@ -869,9 +1047,14 @@ const WeatherDept = {
     if (/на\s*3\s*дн|три\s*дн|недел/.test(t)) return '3days';
     return 'now';
   },
-  extractCity(text, fallback) {
-    const m = text.match(/\bв\s+([А-ЯЁA-Z][а-яёa-z\-]+)/);
-    if (m) return MemoryDept.normalizeCity(m[1]);
+  extractCity(tokens, text, fallback) {
+    const idx = tokens.indexOf('в');
+    if (idx >= 0 && tokens[idx + 1]) {
+      const cand = tokens[idx + 1];
+      if (!['какое','какая','какой','сколько'].includes(cand)) {
+        return MemoryDept.normalizeCity(cand);
+      }
+    }
     if (/москв/i.test(text)) return 'Москва';
     if (/тамбов/i.test(text)) return 'Тамбов';
     if (/петербург|спб|питер/i.test(text)) return 'Санкт-Петербург';
@@ -880,11 +1063,11 @@ const WeatherDept = {
     if (fallback) return fallback;
     return MemoryDept.facts.userCity || 'Москва';
   },
-  async run(text) {
-    let city = this.extractCity(text, ContextDept.ctx.city);
+  async run(text, tokens) {
+    let city = this.extractCity(tokens, text, ContextDept.ctx.city);
     let tf = this.detectTimeframe(text);
     if (/^а\s+в\s+/i.test(text.trim()) && ContextDept.ctx.lastIntent === 'weather') {
-      city = this.extractCity(text, ContextDept.ctx.city);
+      city = this.extractCity(tokens.slice(1), text, ContextDept.ctx.city);
       tf = ContextDept.ctx.weatherTime || 'now';
     }
     ContextDept.update({ lastIntent: 'weather', city, weatherTime: tf });
@@ -938,7 +1121,7 @@ const WeatherDept = {
 };
 
 // ============================================================================
-// 8. ВАЛЮТЫ
+// 9. ВАЛЮТЫ
 // ============================================================================
 const CurrencyDept = {
   map: {
@@ -950,11 +1133,10 @@ const CurrencyDept = {
     'тенге':'kzt', 'kzt':'kzt', 'лира':'try', 'try':'try', 'франк':'chf', 'chf':'chf'
   },
   parsePair(text, fallback) {
-    const t = text.toLowerCase();
+    const tokens = TextTools.tokens(text);
     const found = [];
-    for (const k of Object.keys(this.map)) {
-      const re = new RegExp('(^|[^а-яa-z])' + k.replace('$','\\$') + '([^а-яa-z]|$)', 'i');
-      if (re.test(t)) found.push(this.map[k]);
+    for (const tok of tokens) {
+      if (this.map[tok]) found.push(this.map[tok]);
     }
     const unique = [...new Set(found)];
     if (unique.length >= 2) return [unique[0], unique[1]];
@@ -994,23 +1176,26 @@ const CurrencyDept = {
 };
 
 // ============================================================================
-// 9. КРИПТОВАЛЮТЫ
+// 10. КРИПТОВАЛЮТЫ
 // ============================================================================
 const CryptoDept = {
   coins: [
-    { keys: ['биткоин','btc','bitcoin'], cg: 'bitcoin', cc: 'bitcoin', label: 'BTC' },
-    { keys: ['эфир','эфириум','eth','ethereum'], cg: 'ethereum', cc: 'ethereum', label: 'ETH' },
-    { keys: ['тон','toncoin','ton'], cg: 'the-open-network', cc: 'toncoin', label: 'TON' },
-    { keys: ['солана','sol','solana'], cg: 'solana', cc: 'solana', label: 'SOL' }
+    { keys: ['биткоин','btc','bitcoin'], cg: 'bitcoin', label: 'BTC' },
+    { keys: ['эфир','эфириум','eth','ethereum'], cg: 'ethereum', label: 'ETH' },
+    { keys: ['тон','toncoin','ton'], cg: 'the-open-network', label: 'TON' },
+    { keys: ['солана','sol','solana'], cg: 'solana', label: 'SOL' }
   ],
-  detect(text, fallbackLabel) {
-    const t = text.toLowerCase();
-    for (const c of this.coins) if (c.keys.some(k => t.includes(k))) return c;
+  detect(tokens, fallbackLabel) {
+    for (const tok of tokens) {
+      for (const c of this.coins) {
+        if (c.keys.includes(tok) || (tok.length >= 4 && c.keys.some(k => k.startsWith(tok)))) return c;
+      }
+    }
     if (fallbackLabel) return this.coins.find(c => c.label === fallbackLabel) || this.coins[0];
     return this.coins[0];
   },
-  async run(text) {
-    const coin = this.detect(text, ContextDept.ctx.coin);
+  async run(tokens) {
+    const coin = this.detect(tokens, ContextDept.ctx.coin);
     ContextDept.update({ lastIntent: 'crypto', coin: coin.label });
     try {
       const r = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${coin.cg}&vs_currencies=usd,rub&include_24hr_change=true`);
@@ -1038,7 +1223,7 @@ const CryptoDept = {
 };
 
 // ============================================================================
-// 10. ПЕРЕВОД
+// 11. ПЕРЕВОД
 // ============================================================================
 const TranslateDept = {
   async run(text) {
@@ -1062,34 +1247,32 @@ const TranslateDept = {
 };
 
 // ============================================================================
-// 11. ВИКИПЕДИЯ + ДАТЫ (WIKIDATA) + КРЕАТИВ + КАРТИНКИ + ДОП API
+// 12. ВИКИПЕДИЯ + ДАТЫ
 // ============================================================================
 const SearchDept = {
   monthsRu: {
     '01':'января','02':'февраля','03':'марта','04':'апреля','05':'мая','06':'июня',
     '07':'июля','08':'августа','09':'сентября','10':'октября','11':'ноября','12':'декабря'
   },
-
-  cleanEntity(q) {
-    return q
-      .replace(/^(пожалуйста[,\s]+)?(когда|где|кто|что|какой|какая|какое|какие|какого|какую|в\s+каком\s+году|в\s+каком\s+городе|какого\s+числа|какого\s+года)?\s*/i, '')
-      .replace(/\b(родился|родилась|родились|родился\?|родилась\?|дата\s+рождения|день\s+рождения|год\s+рождения|родиться)\b/gi, '')
-      .replace(/[?!.,]/g, '')
-      .trim();
+  questionWords: new Set([
+    'пожалуйста','когда','где','кто','что','какой','какая','какое','какие','какого','какую',
+    'в','на','из','у','о','об','про','каком','какому','году','городе','числа','месяца',
+    'родился','родилась','родились','родиться','дата','рождения','день','год','возраст'
+  ]),
+  extractEntity(tokens) {
+    const filtered = tokens.filter(t => !this.questionWords.has(t));
+    return filtered.join(' ').trim();
   },
-
   async searchTitle(query) {
     const sr = await fetch(`https://ru.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*`);
     const sd = await sr.json();
     return sd?.query?.search?.[0]?.title || null;
   },
-
   async birthDate(entity) {
     try {
       const title = await this.searchTitle(entity);
       if (!title) return null;
 
-      // Wikidata item id
       const pp = await fetch(`https://ru.wikipedia.org/w/api.php?action=query&prop=pageprops&titles=${encodeURIComponent(title)}&format=json&origin=*`);
       const ppd = await pp.json();
       const page = Object.values(ppd?.query?.pages || {})[0];
@@ -1105,12 +1288,12 @@ const SearchDept = {
           if (m) {
             const year = m[1], month = m[2], day = m[3];
             const dateStr = `${Number(day)} ${this.monthsRu[month] || month} ${year}`;
-            return `${entity} — дата рождения: ${dateStr}.`;
+            const cap = entity.charAt(0).toUpperCase() + entity.slice(1);
+            return `${cap} — дата рождения: ${dateStr} года.`;
           }
         }
       }
 
-      // Fallback: summary extract
       const sm = await fetch(`https://ru.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
       if (sm.ok) {
         const smd = await sm.json();
@@ -1122,14 +1305,11 @@ const SearchDept = {
     } catch {}
     return null;
   },
+  async run(rawText, tokens) {
+    const t = rawText.toLowerCase();
 
-  async run(rawText) {
-    const q = rawText.trim();
-    const t = q.toLowerCase();
-
-    // 1) Вопросы о дате рождения
     if (/(когда|в\s+каком\s+году|какого\s+числа|дата\s+рождения|день\s+рождения|год\s+рождения)/.test(t) && /(родил|рождения|родиться)/.test(t)) {
-      const entity = this.cleanEntity(q);
+      const entity = this.extractEntity(tokens);
       if (entity) {
         ContextDept.update({ lastIntent: 'search', topic: entity });
         const ans = await this.birthDate(entity);
@@ -1137,13 +1317,7 @@ const SearchDept = {
       }
     }
 
-    // 2) Общий вопрос: выделяем тему
-    let topic = q
-      .replace(/^(пожалуйста[,\s]+)?(что такое|кто такой|кто такая|кто такое|что значит|объясни|расскажи о|расскажи про|определение|википед\w*|найди информацию|кто|что|где|когда|почему|зачем|как|сколько|какой|какая|какое|какие)\s+/i, '')
-      .replace(/[?!.]/g, '')
-      .trim();
-
-    if (!topic) topic = ContextDept.ctx.topic;
+    const topic = this.extractEntity(tokens) || ContextDept.ctx.topic;
     if (!topic) return null;
     ContextDept.update({ lastIntent: 'search', topic });
 
@@ -1154,15 +1328,16 @@ const SearchDept = {
       if (sm.ok) {
         const smd = await sm.json();
         const extract = (smd.extract || '').trim();
-        if (extract) {
-          return { text: extract.slice(0, 520), intent: 'search', source: 'Источник: Википедия.', widget: null };
-        }
+        if (extract) return { text: extract.slice(0, 520), intent: 'search', source: 'Источник: Википедия.', widget: null };
       }
     } catch {}
     return null;
   }
 };
 
+// ============================================================================
+// 13. КРЕАТИВ, КАРТИНКИ, ШУТКИ, ДОП API
+// ============================================================================
 const CreativeDept = {
   async run(prompt) {
     const settings = state.settings.creative;
@@ -1210,12 +1385,16 @@ const CreativeDept = {
 };
 
 const ImageDept = {
-  isIntent(norm) {
-    if (/^(нарисуй|сгенерируй|рисуй|картинка|изображение|обложка|арт)\b/i.test(norm)) return true;
-    if (/\b(нарисуй|сгенерируй|рисуй)\b/i.test(norm)) return true;
-    if (/^(создай|сделай|покажи)\s+(картин|изображен|обложк|рисунок|арт|портрет|пейзаж|фото|иллюстрац)/i.test(norm)) return true;
-    if (/\b(картинк|изображен|обложк|иллюстрац|портрет|пейзаж|арт)\b/i.test(norm) && /\b(нарисуй|сгенерируй|создай|сделай|покажи)\b/i.test(norm)) return true;
-    return false;
+  triggerTokens: new Set([
+    'нарисуй','нарисовать','сгенерируй','сгенерировать','рисуй','картинка','картинку','картинки',
+    'изображение','изображения','обложка','обложку','рисунок','портрет','пейзаж','иллюстрация','иллюстрацию','арт'
+  ]),
+  isIntent(tokens) {
+    if (!tokens.length) return false;
+    if (tokens.some(t => t.startsWith('нарис') || t.startsWith('сгенер') || t === 'рисуй')) return true;
+    const hasCreate = tokens.some(t => ['создай','сделай','покажи','сгенерируй'].includes(t));
+    const hasMedia = tokens.some(t => this.triggerTokens.has(t) || t.startsWith('картин') || t.startsWith('изображ') || t.startsWith('облож') || t.startsWith('рисун'));
+    return hasCreate && hasMedia;
   },
   extractPrompt(raw) {
     let p = raw
@@ -1239,36 +1418,57 @@ const ImageDept = {
   }
 };
 
+const JokeDept = {
+  localJokes: [
+    'Почему программисты путают Хэллоуин и Рождество? Потому что OCT 31 == DEC 25.',
+    'Заходит тестировщик в бар, заказывает 1 пиво, 0 пив, -1 пиво, 999999999 пив, кошку и чёрную дыру.',
+    'Есть два сложных момента в программировании: придумать имена переменным и инвалидация кэша.',
+    'Сколько нужно программистов, чтобы вкрутить лампочку? Ни одного, это аппаратная проблема.',
+    'Оптимист видит стакан наполовину полным. Пессимист — наполовину пустым. Программист — стакан размером в два раза больше, чем нужно.'
+  ],
+  isIntent(tokens) {
+    return tokens.some(t => t.includes('шут') || t.includes('анекдот') || t.includes('рассмеш') || t === 'пошути' || t === 'пошутм');
+  },
+  async run() {
+    try {
+      const ctrl = new AbortController();
+      const tm = setTimeout(() => ctrl.abort(), 4000);
+      const r = await fetch('https://official-joke-api.appspot.com/random_joke', { signal: ctrl.signal });
+      clearTimeout(tm);
+      if (r.ok) {
+        const d = await r.json();
+        if (d.setup && d.punchline) {
+          return { text: `Шутка: ${d.setup} ... ${d.punchline}`, intent: 'entertainment', source: 'Источник: Official Joke API.', widget: null, imageUrl: null };
+        }
+      }
+    } catch {}
+    const j = this.localJokes[Math.floor(Math.random() * this.localJokes.length)];
+    return { text: `Шутка: ${j}`, intent: 'entertainment', source: 'Источник: локальная база шуток.', widget: null, imageUrl: null };
+  }
+};
+
 const ExtraApiDept = {
-  async run(text) {
+  async run(text, tokens) {
     const t = text.toLowerCase();
-    if (/\bqr\b|qr-код|куар/.test(t)) {
+    if (tokens.some(x => x === 'qr' || x === 'куар' || x === 'qr-код')) {
       const data = text.replace(/сделай|создай|qr|qr-код|куар/gi, '').trim() || 'https://github.com';
       const url = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(data)}`;
       return { text: 'QR-код готов. Он сформирован через открытый QR Server и остаётся на устройстве.', intent: 'api', source: 'Источник: QR Server.', imageUrl: url, widget: null };
     }
-    if (/шутк|анекдот|рассмеши/.test(t)) {
-      try {
-        const r = await fetch('https://official-joke-api.appspot.com/random_joke');
-        const d = await r.json();
-        if (d.setup) return { text: `${d.setup} ... ${d.punchline}`, intent: 'entertainment', source: 'Источник: Official Joke API.', widget: null };
-      } catch {}
-      return { text: 'Не удалось получить шутку из открытого источника.', intent: 'entertainment', source: null, widget: null };
-    }
-    if (/факт.*кот|кошач.*факт|факт о кошк/.test(t)) {
+    if (tokens.some(x => x.includes('факт')) && tokens.some(x => x.includes('кот'))) {
       try {
         const r = await fetch('https://catfact.ninja/fact');
         const d = await r.json();
-        if (d.fact) return { text: `Факт о кошках: ${d.fact}`, intent: 'entertainment', source: 'Источник: Cat Facts.', widget: null };
+        if (d.fact) return { text: `Факт о кошках: ${d.fact}`, intent: 'entertainment', source: 'Источник: Cat Facts.', widget: null, imageUrl: null };
       } catch {}
-      return { text: 'Не удалось получить факт.', intent: 'entertainment', source: null, widget: null };
+      return { text: 'Не удалось получить факт из открытого источника.', intent: 'entertainment', source: null, widget: null, imageUrl: null };
     }
     return null;
   }
 };
 
 // ============================================================================
-// 12. ГЛАВНЫЙ КОНВЕЙЕР
+// 14. ГЛАВНЫЙ КОНВЕЙЕР
 // ============================================================================
 const Pipeline = {
   setStep(stepText) {
@@ -1276,12 +1476,19 @@ const Pipeline = {
     if (chip) chip.textContent = stepText;
   },
 
-  looksLikeQuestionOrEntity(norm) {
-    if (!norm) return false;
-    if (/\?$/.test(norm)) return true;
-    if (/^(кто|что|где|когда|почему|зачем|как|сколько|какой|какая|какое|какие|чей|чья|чьё)\b/i.test(norm)) return true;
-    if (/\b(что такое|кто такой|кто такая|что значит|объясни|расскажи о|расскажи про|определение|википед|найди информацию|родился|родилась|дата рождения)\b/i.test(norm)) return true;
-    if (norm.split(' ').length <= 3 && !/\b(нарисуй|сгенерируй|переведи|сделай|создай)\b/i.test(norm)) return true;
+  hasAnyStem(tokens, stems) {
+    return tokens.some(tok => stems.some(st => tok.startsWith(st)));
+  },
+
+  looksLikeQuestionOrEntity(rawText, tokens) {
+    if (!tokens.length) return false;
+    if (/\?$/.test(rawText.trim())) return true;
+    const qWords = ['кто','что','где','когда','почему','зачем','как','сколько','какой','какая','какое','какие','чей','чья','чьё'];
+    if (qWords.includes(tokens[0])) return true;
+    const joined = tokens.join(' ');
+    const qPhrases = ['что такое','кто такой','кто такая','что значит','объясни','расскажи о','расскажи про','определение','википед','найди информацию','родился','родилась','дата рождения'];
+    if (qPhrases.some(p => joined.includes(p))) return true;
+    if (tokens.length <= 2 && !['привет','пока','спасибо','да','нет','ок','идея','идеи'].includes(tokens[0])) return true;
     return false;
   },
 
@@ -1291,21 +1498,21 @@ const Pipeline = {
 
     const cleanedForClass = FillerCleaner.strip(rawText);
     const workingText = cleanedForClass || rawText;
-    const processed = TrigramEngine.preprocess(workingText);
-    const low = processed.norm;
+    const tokens = TextTools.tokens(workingText);
+    const low = tokens.join(' ');
 
     this.setStep('Триграммы → Классификация...');
-    await new Promise(r => setTimeout(r, 50));
+    await new Promise(r => setTimeout(r, 40));
 
     // Контекстные уточнения
-    if (ContextDept.ctx.lastIntent === 'weather' && /^(а\s+)?(завтра|послезавтра|сегодня|на\s+3|в\s+[а-яa-z]+|а\s+в\s+[а-яa-z]+)/.test(low)) {
+    if (ContextDept.ctx.lastIntent === 'weather' && (tokens.includes('завтра') || tokens.includes('послезавтра') || tokens.includes('сегодня') || (tokens[0] === 'а' && tokens[1] === 'в'))) {
       this.setStep('Отдел: Погода (уточнение)...');
-      const res = await WeatherDept.run(workingText);
+      const res = await WeatherDept.run(workingText, tokens);
       this.setStep('Проверка RU...');
       res.text = await RussianCheckDept.check(res.text);
       return res;
     }
-    if (ContextDept.ctx.lastIntent === 'currency' && /^(а\s+)?(евро|доллар|фунт|рубл|юань)/.test(low)) {
+    if (ContextDept.ctx.lastIntent === 'currency' && tokens.some(t => ['евро','доллар','фунт','рубл','юань','рубль'].some(c => t.startsWith(c)))) {
       this.setStep('Отдел: Валюты (уточнение)...');
       const res = await CurrencyDept.run(workingText);
       this.setStep('Проверка RU...');
@@ -1313,8 +1520,8 @@ const Pipeline = {
       return res;
     }
 
-    // 1. Генерация изображений (ловит «нарисуй кота», «сгенерируй портрет» и т. д.)
-    if (ImageDept.isIntent(low)) {
+    // 1. Картинки
+    if (ImageDept.isIntent(tokens)) {
       this.setStep('Отдел: Генерация изображений...');
       const res = await ImageDept.run(workingText);
       this.setStep('Проверка RU...');
@@ -1322,35 +1529,49 @@ const Pipeline = {
       return res;
     }
 
-    // 2. Креатив
-    if (/(напиши|сочини|придумай|создай).*(стих|истор|рассказ|сказк|поздравлен|слоган|иде|текст|письм)|креатив|вдохнови/.test(low)) {
+    // 2. Шутки
+    if (JokeDept.isIntent(tokens)) {
+      this.setStep('Отдел: Шутки...');
+      const res = await JokeDept.run();
+      this.setStep('Проверка RU...');
+      res.text = await RussianCheckDept.check(res.text);
+      return res;
+    }
+
+    // 3. Креатив / идеи / стихи
+    if (this.hasAnyStem(tokens, ['стих','рассказ','истор','сказк','поздравлен','слоган','креатив']) ||
+        (tokens.length === 1 && ['идея','идеи'].includes(tokens[0])) ||
+        (tokens.some(t => ['напиши','сочини','придумай','создай'].includes(t)) && tokens.some(t => t.startsWith('иде') || t.startsWith('текст') || t.startsWith('письм')))) {
       this.setStep('Отдел: Креативность...');
-      const res = await CreativeDept.run(workingText);
+      const prompt = (tokens.length === 1 && ['идея','идеи'].includes(tokens[0]))
+        ? 'Придумай 3 интересные идеи для проекта или занятия и кратко опиши каждую.'
+        : workingText;
+      const res = await CreativeDept.run(prompt);
       this.setStep('Проверка RU...');
       res.text = await RussianCheckDept.check(res.text);
       return res;
     }
 
-    // 3. Погода
-    if (/(погод|температур|дожд|ветер|на\s+завтра|на\s+3\s*дн)/.test(low)) {
+    // 4. Погода
+    if (this.hasAnyStem(tokens, ['погод','температур','дожд','ветер','снег','облач']) || low.includes('на завтра') || low.includes('на 3 дня')) {
       this.setStep('Отдел: Погода...');
-      const res = await WeatherDept.run(workingText);
+      const res = await WeatherDept.run(workingText, tokens);
       this.setStep('Проверка RU...');
       res.text = await RussianCheckDept.check(res.text);
       return res;
     }
 
-    // 4. Крипта
-    if (/(биткоин|btc|bitcoin|эфир|ethereum|eth|тон|toncoin|солана|solana|sol\b|крипт)/.test(low)) {
+    // 5. Крипта
+    if (tokens.some(t => ['биткоин','btc','bitcoin','эфир','эфириум','ethereum','eth','тон','toncoin','солана','solana','sol','крипт','крипта'].includes(t))) {
       this.setStep('Отдел: Криптовалюта...');
-      const res = await CryptoDept.run(workingText);
+      const res = await CryptoDept.run(tokens);
       this.setStep('Проверка RU...');
       res.text = await RussianCheckDept.check(res.text);
       return res;
     }
 
-    // 5. Валюты
-    if (/(курс|доллар|евро|рубл|валют|фунт|юань|тенге|лира|франк)/.test(low) && !/что такое/.test(low)) {
+    // 6. Валюты
+    if (this.hasAnyStem(tokens, ['курс','валют','доллар','евро','рубл','фунт','юан','тенге','лира','франк']) && !low.includes('что такое')) {
       this.setStep('Отдел: Валюты...');
       const res = await CurrencyDept.run(workingText);
       this.setStep('Проверка RU...');
@@ -1358,8 +1579,8 @@ const Pipeline = {
       return res;
     }
 
-    // 6. Перевод
-    if (/переведи|перевод|translate/.test(low)) {
+    // 7. Перевод
+    if (this.hasAnyStem(tokens, ['перевед','перевод']) || tokens.includes('translate')) {
       this.setStep('Отдел: Перевод...');
       const res = await TranslateDept.run(workingText);
       this.setStep('Проверка RU...');
@@ -1367,10 +1588,13 @@ const Pipeline = {
       return res;
     }
 
-    // 7. Википедия / факты
-    if (/(что такое|кто такой|кто такая|что значит|объясни|расскажи о|расскажи про|определение|википед|найди информацию|когда родился|когда родилась|дата рождения|день рождения|год рождения)/.test(low)) {
+    // 8. Википедия / даты
+    const joined = tokens.join(' ');
+    if (joined.includes('когда родил') || joined.includes('дата рожд') || joined.includes('день рожд') || joined.includes('год рожд') ||
+        joined.includes('что такое') || joined.includes('кто такой') || joined.includes('кто такая') || joined.includes('что значит') ||
+        joined.includes('расскажи о') || joined.includes('расскажи про') || joined.includes('объясни') || joined.includes('википед') || joined.includes('найди информацию')) {
       this.setStep('Отдел: Поиск (Википедия)...');
-      const res = await SearchDept.run(workingText);
+      const res = await SearchDept.run(workingText, tokens);
       if (res) {
         this.setStep('Проверка RU...');
         res.text = await RussianCheckDept.check(res.text);
@@ -1378,10 +1602,10 @@ const Pipeline = {
       }
     }
 
-    // 8. Доп API: рецепт, QR, шутки, факты
-    if (/рецепт|приготов|блюдо|qr|куар|шутк|анекдот|факт.*кот|dictionary|определение.*слов/.test(low)) {
+    // 9. Рецепты и доп API
+    if (this.hasAnyStem(tokens, ['рецепт','приготов','блюдо','шутк','анекдот']) || tokens.includes('qr') || tokens.includes('куар') || (tokens.includes('факт') && tokens.includes('кот'))) {
       this.setStep('Отдел: Доп. открытые API...');
-      if (/рецепт|приготов|блюдо/.test(low)) {
+      if (this.hasAnyStem(tokens, ['рецепт','приготов','блюдо'])) {
         try {
           const r = await fetch('https://www.themealdb.com/api/json/v1/1/random.php');
           const d = await r.json();
@@ -1393,7 +1617,7 @@ const Pipeline = {
           }
         } catch {}
       }
-      const extra = await ExtraApiDept.run(workingText);
+      const extra = await ExtraApiDept.run(workingText, tokens);
       if (extra) {
         this.setStep('Проверка RU...');
         extra.text = await RussianCheckDept.check(extra.text);
@@ -1401,25 +1625,25 @@ const Pipeline = {
       }
     }
 
-    // 9. База Instrukcia
-    const hit = InstrukciaDept.match(processed);
+    // 10. База Instrukcia
+    const hit = InstrukciaDept.match(tokens);
     if (hit) {
       this.setStep('Отдел: База инструкции...');
       this.setStep('Проверка RU...');
       return { text: await RussianCheckDept.check(hit.answer), intent: hit.category || 'basic', source: null, widget: null, imageUrl: null };
     }
 
-    // 10. Утверждение / размышление с уточнением
-    if (ThoughtDept.isDeclarative(workingText)) {
+    // 11. Размышление / уточнение
+    if (ThoughtDept.isDeclarative(workingText, tokens)) {
       this.setStep('Отдел: Анализ и уточнение...');
-      const followUp = ThoughtDept.generateFollowUp(workingText, processed);
+      const followUp = ThoughtDept.generateFollowUp(workingText, tokens);
       this.setStep('Проверка RU...');
       return { text: await RussianCheckDept.check(followUp), intent: 'thought', source: null, widget: null, imageUrl: null };
     }
 
-    // 11. Википедия только если это вопрос/сущность
-    if (this.looksLikeQuestionOrEntity(workingText)) {
-      const wiki = await SearchDept.run(workingText);
+    // 12. Википедия для коротких запросов-сущностей
+    if (this.looksLikeQuestionOrEntity(rawText, tokens)) {
+      const wiki = await SearchDept.run(workingText, tokens);
       if (wiki) {
         this.setStep('Проверка RU...');
         wiki.text = await RussianCheckDept.check(wiki.text);
@@ -1427,11 +1651,11 @@ const Pipeline = {
       }
     }
 
-    // 12. Общий разговорный ответ
+    // 13. Общий ответ
     const generalPool = [
       'Ага, поняла. Что ещё расскажете?',
       'Поняла. Уточните, пожалуйста, что именно нужно сделать.',
-      'Приняла. Могу проверить погоду, курсы валют, сгенерировать картинку, перевести текст или найти справку в Википедии.'
+      'Приняла. Могу проверить погоду, курсы валют, сгенерировать картинку, перевести текст, пошутить или найти справку в Википедии.'
     ];
     const gen = generalPool[Math.floor(Math.random() * generalPool.length)];
     return { text: await RussianCheckDept.check(gen), intent: 'general', source: null, widget: null, imageUrl: null };
@@ -1439,7 +1663,7 @@ const Pipeline = {
 };
 
 // ============================================================================
-// 13. MARKDOWN + ВИДЖЕТЫ + UI
+// 15. MARKDOWN + ВИДЖЕТЫ + UI
 // ============================================================================
 const MarkdownRenderer = {
   render(text) {
@@ -1531,11 +1755,13 @@ let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
   activeChatId: 'welcome',
   chats: [],
   settings: {
-    creative: { source: 'pollinations', baseUrl: '', apiKey: '', model: 'openai/gpt-4o-mini' }
+    creative: { source: 'pollinations', baseUrl: '', apiKey: '', model: 'openai/gpt-4o-mini' },
+    autoSpeak: true
   }
 };
-if (!state.settings) state.settings = { creative: { source: 'pollinations', baseUrl: '', apiKey: '', model: 'openai/gpt-4o-mini' } };
+if (!state.settings) state.settings = {};
 if (!state.settings.creative) state.settings.creative = { source: 'pollinations', baseUrl: '', apiKey: '', model: 'openai/gpt-4o-mini' };
+if (typeof state.settings.autoSpeak === 'undefined') state.settings.autoSpeak = true;
 
 const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 const escapeHtml = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1549,9 +1775,7 @@ function setTheme(t) {
 function scrollToBottom() {
   const ws = $('#workspace');
   if (!ws) return;
-  requestAnimationFrame(() => {
-    ws.scrollTop = ws.scrollHeight;
-  });
+  requestAnimationFrame(() => { ws.scrollTop = ws.scrollHeight; });
 }
 
 function renderChatList() {
@@ -1563,6 +1787,7 @@ function renderChatList() {
       <span class="chat-item-title">${escapeHtml(c.title)}</span>
     </button>`).join('') || `<div style="padding:12px;font-size:15px;color:var(--text-muted)">Пока пусто</div>`;
   $('#chatList').querySelectorAll('.chat-item').forEach(b => b.onclick = () => {
+    TTSDept.stop();
     state.activeChatId = b.dataset.id;
     save(); renderChatList(); renderMain();
     $('#app').classList.remove('mobile-sidebar-open');
@@ -1576,16 +1801,16 @@ function renderMain() {
     $('#topbarTitle').textContent = 'Новый диалог';
     box.innerHTML = `
       <div class="welcome">
-        <span class="welcome-eyebrow">Ассистент Александра · v3.3</span>
+        <span class="welcome-eyebrow">Ассистент Александра · v3.5 · голос 2.3×</span>
         <h1 class="welcome-title">Чем помочь?</h1>
-        <p class="welcome-desc">Триграммы со стеммингом, диалоговый контекст, виджеты погоды и валют, генерация картинок, творчество и Википедия.</p>
+        <p class="welcome-desc">Триграммы со стеммингом, диалоговый контекст, виджеты погоды и валют, генерация картинок, творчество, шутки, Википедия и голосовое управление.</p>
         <div class="cards-grid">
           <button class="prompt-card" data-prompt="Привет"><div class="prompt-card-text">Привет</div><div class="prompt-card-meta"><span>Instrukcia</span><span>База</span></div></button>
-          <button class="prompt-card" data-prompt="Слушай, а можешь подсказать, какая погода в Тамбове на 3 дня?"><div class="prompt-card-text">Слушай, какая погода в Тамбове на 3 дня?</div><div class="prompt-card-meta"><span>Шум + Погода</span><span>Виджет</span></div></button>
-          <button class="prompt-card" data-prompt="Нарисуй кота"><div class="prompt-card-text">Нарисуй кота</div><div class="prompt-card-meta"><span>Pollinations</span><span>Картинка</span></div></button>
+          <button class="prompt-card" data-prompt="Нарисуй горы"><div class="prompt-card-text">Нарисуй горы</div><div class="prompt-card-meta"><span>Pollinations</span><span>Картинка</span></div></button>
+          <button class="prompt-card" data-prompt="Пошути"><div class="prompt-card-text">Пошути</div><div class="prompt-card-meta"><span>Joke</span><span>Развлечение</span></div></button>
+          <button class="prompt-card" data-prompt="Идея"><div class="prompt-card-text">Идея</div><div class="prompt-card-meta"><span>Креатив</span><span>Идеи</span></div></button>
           <button class="prompt-card" data-prompt="Когда родился Путин?"><div class="prompt-card-text">Когда родился Путин?</div><div class="prompt-card-meta"><span>Википедия</span><span>Факт</span></div></button>
-          <button class="prompt-card" data-prompt="Евро к доллару"><div class="prompt-card-text">Евро к доллару</div><div class="prompt-card-meta"><span>Валюты</span><span>Виджет</span></div></button>
-          <button class="prompt-card" data-prompt="Завтра погода будет ясной"><div class="prompt-card-text">Завтра погода будет ясной</div><div class="prompt-card-meta"><span>Размышление</span><span>Уточнение</span></div></button>
+          <button class="prompt-card" data-prompt="Какая погода в Тамбове на 3 дня?"><div class="prompt-card-text">Погода в Тамбове на 3 дня</div><div class="prompt-card-meta"><span>Open-Meteo</span><span>Виджет</span></div></button>
         </div>
       </div>`;
     box.querySelectorAll('[data-prompt]').forEach(el => el.onclick = () => {
@@ -1627,6 +1852,10 @@ function renderMain() {
           ${imgHtml}
           ${m.source ? `<div class="msg-source">${escapeHtml(m.source)}</div>` : ''}
           <div class="msg-actions">
+            <button class="action-btn speak-msg-btn" data-idx="${idx}">
+              <svg class="svg-icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              Озвучить 2.3×
+            </button>
             <button class="action-btn copy-btn" data-idx="${idx}">
               <svg class="svg-icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
               Копировать
@@ -1640,12 +1869,24 @@ function renderMain() {
       </div>`;
   }).join('')}</div>`;
 
+  box.querySelectorAll('.speak-msg-btn').forEach(btn => btn.onclick = () => {
+    const m = chat.messages[Number(btn.dataset.idx)];
+    if (!m) return;
+    if (TTSDept.playing && TTSDept.currentBtn === btn) {
+      TTSDept.stop();
+    } else {
+      TTSDept.speak(m.text, btn);
+    }
+  });
+
   box.querySelectorAll('.copy-btn').forEach(btn => btn.onclick = () => {
     const m = chat.messages[Number(btn.dataset.idx)];
     navigator.clipboard?.writeText(m.text);
     btn.lastChild.textContent = ' Скопировано';
   });
+
   box.querySelectorAll('.regen-btn').forEach(btn => btn.onclick = async () => {
+    TTSDept.stop();
     const idx = Number(btn.dataset.idx);
     const prevUser = [...chat.messages.slice(0, idx)].reverse().find(x => x.role === 'user');
     if (!prevUser) return;
@@ -1658,6 +1899,7 @@ function renderMain() {
 }
 
 async function runPipelineAndPush(chat, text) {
+  TTSDept.stop();
   const container = $('#viewContainer');
   const loading = document.createElement('div');
   loading.className = 'pipeline-live';
@@ -1668,15 +1910,23 @@ async function runPipelineAndPush(chat, text) {
   const result = await Pipeline.run(text);
   loading.remove();
 
-  chat.messages.push({
+  const msg = {
     role: 'assistant',
     text: result.text,
     intent: result.intent,
     source: result.source,
     widget: result.widget,
     imageUrl: result.imageUrl
-  });
+  };
+  chat.messages.push(msg);
   save(); renderMain();
+
+  if (state.settings.autoSpeak && msg.text) {
+    const btns = document.querySelectorAll('.speak-msg-btn');
+    const lastBtn = btns[btns.length - 1];
+    TTSDept.speak(msg.text, lastBtn);
+  }
+
   Pipeline.setStep('Триграммы → Классификация → Отдел → Проверка RU');
 }
 
@@ -1719,6 +1969,21 @@ function closeDrawer() {
 function showSettings() {
   const c = state.settings.creative;
   openDrawer('Настройки и память', `
+    <div class="setting-group">
+      <strong style="font-size:18px">Голос и озвучка (2.3×)</strong>
+      <div class="checkbox-row">
+        <input type="checkbox" id="autoSpeakCheck" ${state.settings.autoSpeak ? 'checked' : ''}>
+        <label for="autoSpeakCheck">Автоматически озвучивать ответы Александры</label>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn-secondary" id="testVoiceBtn">Проверить женский голос 2.3×</button>
+        <button class="btn-secondary" id="stopVoiceBtn">Остановить озвучку</button>
+      </div>
+      <div class="pipeline-info" style="font-size:14px">
+        Схема: StreamElements Polly Tatyana → Google TTS → системный синтез. Скорость 2.3×.
+      </div>
+    </div>
+
     <div class="setting-group">
       <strong style="font-size:18px">Креативная модель (для стихов/текстов)</strong>
       <div class="field">
@@ -1772,6 +2037,14 @@ function showSettings() {
       <strong>Тем в Instrukcia:</strong> ${InstrukciaDept.topics.length}
     </div>
   `, () => {
+    $('#autoSpeakCheck').onchange = (e) => {
+      state.settings.autoSpeak = e.target.checked;
+      save();
+    };
+    $('#testVoiceBtn').onclick = () => {
+      TTSDept.speak('Привет. Я Александра. Голос работает на скорости два и три десятых.');
+    };
+    $('#stopVoiceBtn').onclick = () => TTSDept.stop();
     $('#saveCreativeBtn').onclick = () => {
       state.settings.creative = {
         source: $('#setCreativeSource').value,
@@ -1824,32 +2097,97 @@ function showSettings() {
   });
 }
 
+// ============================================================================
+// 16. ГОЛОСОВОЙ ВВОД (Web Speech API)
+// ============================================================================
+let recognition = null;
+let isRecording = false;
+
 function initVoice() {
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   const btn = $('#micBtn');
   if (!SpeechRec) { btn.style.display = 'none'; return; }
   btn.style.display = 'grid';
-  const rec = new SpeechRec();
-  rec.lang = 'ru-RU';
-  rec.interimResults = false;
-  rec.onresult = (e) => {
-    const text = e.results[0][0].transcript;
-    $('#promptInput').value = (($('#promptInput').value || '') + ' ' + text).trim();
+
+  recognition = new SpeechRec();
+  recognition.lang = 'ru-RU';
+  recognition.continuous = false;
+  recognition.interimResults = true;
+
+  recognition.onresult = (e) => {
+    let transcript = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      transcript += e.results[i][0].transcript;
+    }
+    const input = $('#promptInput');
+    input.value = transcript.trim();
     autoResize();
+    if (e.results[e.results.length - 1].isFinal) {
+      // Автоматически отправляем голосовой запрос
+      setTimeout(() => {
+        if (input.value.trim()) sendMessage();
+      }, 150);
+    }
   };
-  rec.onend = () => btn.classList.remove('recording');
+
+  recognition.onerror = () => {
+    isRecording = false;
+    btn.classList.remove('recording');
+  };
+
+  recognition.onend = () => {
+    isRecording = false;
+    btn.classList.remove('recording');
+  };
+
   btn.onclick = () => {
-    if (btn.classList.contains('recording')) { rec.stop(); return; }
-    btn.classList.add('recording');
-    try { rec.start(); } catch { btn.classList.remove('recording'); }
+    if (isRecording) {
+      try { recognition.stop(); } catch {}
+      return;
+    }
+    TTSDept.stop();
+    try {
+      recognition.start();
+      isRecording = true;
+      btn.classList.add('recording');
+    } catch {
+      isRecording = false;
+      btn.classList.remove('recording');
+    }
   };
 }
 
+// ============================================================================
+// 17. СОБЫТИЯ
+// ============================================================================
 $('#sendBtn').onclick = sendMessage;
 $('#promptInput').oninput = autoResize;
 $('#promptInput').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } };
-$('#newChatBtn').onclick = () => { state.activeChatId = 'welcome'; ContextDept.reset(); save(); renderChatList(); renderMain(); };
-$('#clearChatBtn').onclick = () => { const c = state.chats.find(x => x.id === state.activeChatId); if (c) { c.messages = []; save(); renderMain(); } };
+
+$('#speakLastBtn').onclick = () => {
+  if (TTSDept.playing) { TTSDept.stop(); return; }
+  const chat = state.chats.find(c => c.id === state.activeChatId);
+  if (!chat) return;
+  const lastAssistant = [...chat.messages].reverse().find(m => m.role === 'assistant');
+  if (lastAssistant) {
+    const btns = document.querySelectorAll('.speak-msg-btn');
+    TTSDept.speak(lastAssistant.text, btns[btns.length - 1] || null);
+  }
+};
+
+$('#stopTtsTopBtn').onclick = () => TTSDept.stop();
+
+$('#newChatBtn').onclick = () => {
+  TTSDept.stop();
+  state.activeChatId = 'welcome';
+  ContextDept.reset();
+  save(); renderChatList(); renderMain();
+};
+$('#clearChatBtn').onclick = () => {
+  TTSDept.stop();
+  const c = state.chats.find(x => x.id === state.activeChatId);
+  if (c) { c.messages = []; save(); renderMain(); }
+};
 $('#chatSearchInput').oninput = renderChatList;
 $('#collapseSidebarBtn').onclick = () => $('#app').classList.toggle('sidebar-collapsed');
 $('#openSidebarBtn').onclick = () => $('#app').classList.toggle('mobile-sidebar-open');
