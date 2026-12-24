@@ -1,47 +1,52 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="dark">
+<html lang="ru" data-theme="newyear">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Александра — Ассистент v3.5</title>
+  <title>Александра — Новогодний ассистент</title>
   <style>
     :root {
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --accent: #8b5cf6;
-      --accent-soft: rgba(139, 92, 246, 0.14);
-      --accent-border: rgba(139, 92, 246, 0.35);
+      --accent: #38bdf8;
+      --accent-2: #fbbf24;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-border: rgba(56, 189, 248, 0.38);
+      --gold-soft: rgba(251, 191, 36, 0.12);
       --radius-sm: 10px;
       --radius-md: 16px;
       --radius-lg: 22px;
       --transition: 200ms cubic-bezier(0.16, 1, 0.3, 1);
     }
-    [data-theme="dark"] {
-      --bg: #0c0d10;
-      --bg-elevated: #121418;
-      --bg-hover: #1b1f27;
-      --bg-input: #13161c;
-      --border: rgba(255,255,255,0.08);
-      --border-strong: rgba(255,255,255,0.16);
-      --text: #f2f4f8;
-      --text-secondary: #a6aebd;
-      --text-muted: #6e7787;
-      --code-bg: #090a0d;
-      --shadow: 0 16px 40px rgba(0,0,0,0.5);
+
+    [data-theme="newyear"] {
+      --bg: #060a14;
+      --bg-elevated: #0c1324;
+      --bg-hover: #14213d;
+      --bg-input: #0e1628;
+      --border: rgba(148, 197, 255, 0.14);
+      --border-strong: rgba(148, 197, 255, 0.28);
+      --text: #f1f6ff;
+      --text-secondary: #a8bad6;
+      --text-muted: #6f84a6;
+      --code-bg: #050811;
+      --shadow: 0 18px 48px rgba(0, 0, 0, 0.62);
     }
+
     [data-theme="light"] {
-      --bg: #f6f7f9;
+      --bg: #f4f8ff;
       --bg-elevated: #ffffff;
-      --bg-hover: #eef0f4;
+      --bg-hover: #e8f1ff;
       --bg-input: #ffffff;
-      --border: rgba(15,23,42,0.09);
-      --border-strong: rgba(15,23,42,0.18);
-      --text: #111318;
-      --text-secondary: #4b5565;
-      --text-muted: #7c8594;
-      --code-bg: #f1f3f6;
-      --shadow: 0 16px 40px rgba(15,23,42,0.1);
+      --border: rgba(15, 35, 70, 0.1);
+      --border-strong: rgba(15, 35, 70, 0.2);
+      --text: #0d172a;
+      --text-secondary: #465b7a;
+      --text-muted: #7589a6;
+      --code-bg: #edf3fb;
+      --shadow: 0 16px 40px rgba(15, 35, 70, 0.12);
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body {
       height: 100%;
@@ -54,6 +59,18 @@
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
+
+    /* Снег на фоне */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.7;
+    }
+
     button, input, textarea, select {
       font-family: inherit;
       color: inherit;
@@ -64,19 +81,16 @@
     }
     button { cursor: pointer; }
     .svg-icon {
-      width: 24px;
-      height: 24px;
-      flex-shrink: 0;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 1.8;
-      stroke-linecap: round;
-      stroke-linejoin: round;
+      width: 24px; height: 24px; flex-shrink: 0;
+      stroke: currentColor; fill: none; stroke-width: 1.8;
+      stroke-linecap: round; stroke-linejoin: round;
     }
 
     .app {
+      position: relative;
+      z-index: 2;
       display: grid;
-      grid-template-columns: 350px minmax(0, 1fr);
+      grid-template-columns: 340px minmax(0, 1fr);
       height: 100vh;
       height: 100dvh;
       max-height: 100dvh;
@@ -87,7 +101,7 @@
     .app.sidebar-collapsed { grid-template-columns: 0px minmax(0, 1fr); }
 
     .sidebar {
-      background: var(--bg-elevated);
+      background: linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg) 100%);
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
@@ -95,13 +109,26 @@
       min-height: 0;
       overflow: hidden;
       z-index: 30;
-      transition: transform var(--transition), opacity var(--transition);
     }
     .app.sidebar-collapsed .sidebar { opacity: 0; pointer-events: none; border-right: none; }
 
-    .sidebar-header { padding: 22px 20px 14px; display: flex; align-items: center; justify-content: space-between; }
+    .sidebar-header {
+      padding: 22px 20px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      display: grid; place-items: center; color: var(--accent);
+    }
     .brand { font-weight: 700; font-size: 20px; letter-spacing: -0.01em; }
-    .brand-sub { font-size: 14px; font-family: var(--font-mono); color: var(--text-muted); display: block; font-weight: 400; }
+    .brand-sub { font-size: 13px; font-family: var(--font-mono); color: var(--text-muted); display: block; font-weight: 400; }
+
     .icon-btn {
       width: 44px; height: 44px; border-radius: var(--radius-sm);
       display: grid; place-items: center; color: var(--text-secondary);
@@ -109,12 +136,16 @@
     }
     .icon-btn:hover { background: var(--bg-hover); color: var(--text); }
 
-    .sidebar-actions { padding: 0 16px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .sidebar-actions { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
     .btn-new {
       width: 100%; height: 52px; padding: 0 16px; border-radius: var(--radius-md);
-      background: var(--accent); color: #fff; font-weight: 600; font-size: 18px;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff; font-weight: 600; font-size: 18px;
       display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
     }
+    .btn-new:hover { filter: brightness(1.08); }
+
     .search-box { position: relative; display: flex; align-items: center; }
     .search-box .svg-icon { position: absolute; left: 14px; width: 20px; height: 20px; color: var(--text-muted); }
     .search-box input {
@@ -124,8 +155,8 @@
 
     .sidebar-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 12px 16px; }
     .section-label {
-      padding: 14px 12px 8px; font-size: 14px; text-transform: uppercase;
-      letter-spacing: 0.06em; color: var(--text-muted); font-weight: 700;
+      padding: 14px 12px 8px; font-size: 13px; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700;
     }
     .chat-list { display: flex; flex-direction: column; gap: 4px; }
     .chat-item {
@@ -146,7 +177,7 @@
       display: flex; align-items: center; justify-content: space-between;
     }
     .profile-name { font-size: 17px; font-weight: 600; }
-    .profile-plan { font-size: 14px; color: var(--text-muted); }
+    .profile-plan { font-size: 13.5px; color: var(--text-muted); }
 
     .main {
       display: flex;
@@ -156,12 +187,17 @@
       min-width: 0;
       overflow: hidden;
       position: relative;
-      background: var(--bg);
+      background:
+        radial-gradient(900px 500px at 85% -10%, rgba(56, 189, 248, 0.12), transparent 60%),
+        radial-gradient(700px 400px at 10% 110%, rgba(251, 191, 36, 0.08), transparent 60%),
+        var(--bg);
     }
+
     .topbar {
       height: 70px; padding: 0 22px; border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between;
-      gap: 16px; background: var(--bg); z-index: 10; flex-shrink: 0;
+      gap: 16px; background: rgba(6, 10, 20, 0.72);
+      backdrop-filter: blur(10px); z-index: 10; flex-shrink: 0;
     }
     .topbar-left, .topbar-right { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .topbar-title { font-size: 19px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -177,47 +213,58 @@
     }
     .container { max-width: 960px; margin: 0 auto; width: 100%; min-width: 0; }
 
-    .welcome { padding-top: max(4vh, 24px); }
+    .welcome { padding-top: max(3vh, 16px); }
     .welcome-eyebrow {
-      font-family: var(--font-mono); font-size: 15px; color: var(--accent);
-      text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; display: block;
+      font-family: var(--font-mono); font-size: 14px; color: var(--accent);
+      text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px; display: block;
     }
-    .welcome-title { font-size: clamp(32px, 4vw, 44px); font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; margin-bottom: 14px; }
+    .welcome-title { font-size: clamp(32px, 4vw, 44px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; margin-bottom: 14px; }
     .welcome-desc { color: var(--text-secondary); font-size: 19px; max-width: 680px; margin-bottom: 30px; }
     .cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
     .prompt-card {
-      background: var(--bg-elevated); border: 1px solid var(--border);
+      background: linear-gradient(180deg, var(--bg-elevated), rgba(12, 19, 36, 0.85));
+      border: 1px solid var(--border);
       border-radius: var(--radius-md); padding: 22px; text-align: left;
       display: flex; flex-direction: column; justify-content: space-between;
       gap: 18px; min-height: 138px;
+      transition: border-color var(--transition), transform var(--transition), background var(--transition);
     }
-    .prompt-card:hover { border-color: var(--border-strong); background: var(--bg-hover); transform: translateY(-2px); }
+    .prompt-card:hover {
+      border-color: var(--accent-border);
+      background: var(--bg-hover);
+      transform: translateY(-2px);
+    }
     .prompt-card-text { font-size: 19px; font-weight: 600; line-height: 1.35; }
     .prompt-card-meta { display: flex; align-items: center; justify-content: space-between; color: var(--text-muted); font-size: 15px; }
 
     .messages { display: flex; flex-direction: column; gap: 26px; }
-    .msg { display: flex; flex-direction: column; gap: 10px; animation: fadeUp 220ms cubic-bezier(0.16, 1, 0.3, 1) both; min-width: 0; }
+    .msg { display: flex; flex-direction: column; gap: 10px; min-width: 0; animation: fadeUp 200ms ease both; }
     .msg-user { align-items: flex-end; }
     .msg-assistant { align-items: flex-start; }
     .msg-bubble-user {
-      background: var(--accent); color: #fff; padding: 14px 22px;
-      border-radius: 22px 22px 6px 22px; max-width: min(82%, 680px);
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff; padding: 14px 22px;
+      border-radius: 22px 22px 6px 22px; max-width: min(84%, 680px);
       font-size: 19px; line-height: 1.45; overflow-wrap: anywhere;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.28);
     }
     .msg-assistant-card {
-      width: 100%; min-width: 0; background: var(--bg-elevated);
-      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      width: 100%; min-width: 0;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
       padding: 22px 24px; display: flex; flex-direction: column; gap: 14px;
       overflow-wrap: anywhere;
+      box-shadow: var(--shadow);
     }
     .msg-assistant-header {
       font-size: 14px; color: var(--text-muted); font-family: var(--font-mono);
-      letter-spacing: 0.04em; text-transform: uppercase;
+      letter-spacing: 0.05em; text-transform: uppercase;
       display: flex; justify-content: space-between; align-items: center;
     }
     .msg-content { font-size: 19px; line-height: 1.65; overflow-wrap: anywhere; word-break: break-word; }
     .msg-content p + p { margin-top: 10px; }
-    .msg-content ul { margin: 8px 0 8px 22px; }
+    .msg-content ul, .msg-content ol { margin: 8px 0 8px 24px; }
     .msg-content code {
       font-family: var(--font-mono); font-size: 16px; background: var(--code-bg);
       padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border);
@@ -229,29 +276,30 @@
     }
     .msg-content a { color: var(--accent); text-decoration: underline; }
     .msg-source { font-size: 15px; color: var(--text-muted); font-family: var(--font-mono); }
-    .msg-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .msg-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
     .action-btn {
-      padding: 7px 12px; border-radius: 8px; font-size: 15px; color: var(--text-secondary);
+      padding: 8px 13px; border-radius: 8px; font-size: 15px; color: var(--text-secondary);
       border: 1px solid var(--border); background: var(--bg);
       display: inline-flex; align-items: center; gap: 7px; text-decoration: none;
     }
     .action-btn:hover { background: var(--bg-hover); color: var(--text); }
-    .action-btn .svg-icon { width: 17px; height: 17px; }
     .action-btn.speaking {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
+      border-color: var(--accent-2);
+      background: var(--gold-soft);
+      color: var(--accent-2);
     }
+    .action-btn .svg-icon { width: 17px; height: 17px; }
 
     /* WIDGETS */
     .widget-box {
-      margin-top: 6px; background: var(--bg); border: 1px solid var(--border-strong);
+      margin-top: 6px; background: rgba(6, 10, 20, 0.65);
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius-md); padding: 18px 20px;
       display: flex; flex-direction: column; gap: 14px;
     }
     .widget-title {
-      font-size: 16px; font-family: var(--font-mono); color: var(--text-muted);
-      text-transform: uppercase; letter-spacing: 0.04em;
+      font-size: 15px; font-family: var(--font-mono); color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.05em;
     }
     .weather-main { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
     .weather-temp { font-size: 42px; font-weight: 700; font-family: var(--font-mono); color: var(--accent); }
@@ -295,7 +343,7 @@
     .composer-wrap {
       position: absolute; left: 0; right: 0; bottom: 0;
       padding: 16px 22px 20px;
-      background: linear-gradient(to top, var(--bg) 80%, transparent);
+      background: linear-gradient(to top, var(--bg) 82%, transparent);
       z-index: 15;
     }
     .composer {
@@ -303,6 +351,7 @@
       border: 1px solid var(--border-strong); border-radius: var(--radius-lg);
       padding: 14px 16px 12px; box-shadow: var(--shadow);
     }
+    .composer:focus-within { border-color: var(--accent-border); }
     .composer textarea {
       width: 100%; min-height: 32px; max-height: 180px; resize: none;
       font-size: 19px; line-height: 1.45; background: transparent; padding: 2px 6px;
@@ -314,22 +363,24 @@
     }
     .composer-bar-left, .composer-bar-right { display: flex; align-items: center; gap: 8px; }
     .composer-chip {
-      padding: 7px 14px; border-radius: 999px; font-size: 15px; color: var(--text-secondary);
+      padding: 7px 14px; border-radius: 999px; font-size: 14.5px; color: var(--text-secondary);
       border: 1px solid var(--border); background: var(--bg-elevated);
     }
     .btn-send {
-      width: 44px; height: 44px; border-radius: 50%; background: var(--accent);
+      width: 44px; height: 44px; border-radius: 50%;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
       color: #fff; display: grid; place-items: center;
-      transition: transform 120ms ease, filter var(--transition);
+      transition: transform 120ms ease, filter var(--transition), opacity var(--transition);
     }
-    .btn-send:hover { filter: brightness(1.1); }
-    .btn-send:active { transform: scale(0.94); }
-    .btn-mic.recording { background: rgba(239, 68, 68, 0.2); color: #ef4444; border: 1px solid #ef4444; }
-    .composer-note { text-align: center; font-size: 14.5px; color: var(--text-muted); margin-top: 10px; }
+    .btn-send:disabled { opacity: 0.5; cursor: default; }
+    .btn-send:hover:not(:disabled) { filter: brightness(1.12); }
+    .btn-send:active:not(:disabled) { transform: scale(0.94); }
+    .btn-mic.recording { background: rgba(239, 68, 68, 0.22); color: #f87171; border: 1px solid #f87171; }
+    .composer-note { text-align: center; font-size: 14px; color: var(--text-muted); margin-top: 10px; }
 
     /* DRAWER */
     .backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6);
       backdrop-filter: blur(4px); z-index: 40; opacity: 0; pointer-events: none;
       transition: opacity var(--transition);
     }
@@ -359,7 +410,7 @@
     .btn-secondary {
       padding: 12px 16px; border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong); background: var(--bg);
-      font-size: 17px; font-weight: 600;
+      font-size: 17px; font-weight: 600; color: var(--text);
     }
     .btn-secondary:hover { background: var(--bg-hover); }
     .pipeline-info {
@@ -371,21 +422,14 @@
       border-top: 1px solid var(--border); padding-top: 18px;
       display: flex; flex-direction: column; gap: 12px;
     }
-    .checkbox-row {
-      display: flex; align-items: center; gap: 12px; font-size: 17px;
-    }
-    .checkbox-row input[type="checkbox"] {
-      width: 22px; height: 22px; accent-color: var(--accent);
-    }
+    .checkbox-row { display: flex; align-items: center; gap: 12px; font-size: 17px; }
+    .checkbox-row input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent); }
 
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
     @media (max-width: 960px) {
       .app { grid-template-columns: 1fr; }
-      .sidebar {
-        position: fixed; top: 0; left: 0; bottom: 0; width: 330px;
-        transform: translateX(-100%); opacity: 1;
-      }
+      .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 330px; transform: translateX(-100%); }
       .app.mobile-sidebar-open .sidebar { transform: translateX(0); }
       .workspace { padding-bottom: 220px; }
     }
@@ -397,10 +441,17 @@
   </style>
 </head>
 <body>
+<canvas id="snowCanvas"></canvas>
+
 <div class="app" id="app">
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
-      <div class="brand">Александра<span class="brand-sub">v3.5 · voice 2.3×</span></div>
+      <div class="brand-wrap">
+        <div class="brand-badge">
+          <svg class="svg-icon" viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+        </div>
+        <div class="brand">Александра<span class="brand-sub">v4.0 · winter LLM</span></div>
+      </div>
       <button class="icon-btn" id="collapseSidebarBtn" title="Свернуть">
         <svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
       </button>
@@ -422,7 +473,7 @@
     <div class="sidebar-footer">
       <div>
         <div class="profile-name">Александра</div>
-        <div class="profile-plan" id="brainStatus">голос 2.3× · API · виджеты</div>
+        <div class="profile-plan" id="brainStatus">голос 2.3× · открытая LLM</div>
       </div>
       <div style="display:flex;gap:4px;">
         <button class="icon-btn" id="openSettingsBtn" title="Настройки">
@@ -462,7 +513,7 @@
         <textarea id="promptInput" rows="1" placeholder="Спросите Александру..."></textarea>
         <div class="composer-bar">
           <div class="composer-bar-left">
-            <span class="composer-chip" id="pipelineChip">Триграммы → Классификация → Отдел → Проверка RU</span>
+            <span class="composer-chip" id="pipelineChip">Открытая модель + открытые API</span>
           </div>
           <div class="composer-bar-right">
             <button class="icon-btn" id="speakLastBtn" title="Озвучить последний ответ (2.3×)">
@@ -477,7 +528,7 @@
           </div>
         </div>
       </div>
-      <div class="composer-note">Работает напрямую в браузере. Озвучка 2.3×. Файлы и память остаются на устройстве.</div>
+      <div class="composer-note">Работает в браузере. Открытая модель + виджеты + озвучка 2.3×.</div>
     </div>
   </main>
 </div>
@@ -485,7 +536,7 @@
 <div class="backdrop" id="backdrop"></div>
 <aside class="drawer" id="drawer">
   <div class="drawer-header">
-    <span class="drawer-title" id="drawerTitle">Настройки и память</span>
+    <span class="drawer-title" id="drawerTitle">Настройки</span>
     <button class="icon-btn" id="closeDrawerBtn">
       <svg class="svg-icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
@@ -495,24 +546,71 @@
 
 <script>
 const $ = (s) => document.querySelector(s);
-const STORAGE_KEY = 'alexandra_v35_state';
-const CUSTOM_RULES_KEY = 'alexandra_v35_custom_rules';
+const STORAGE_KEY = 'alexandra_v40_state';
 
 // ============================================================================
-// 1. ОЗВУЧКА (StreamElements Tatyana -> Google TTS -> speechSynthesis, 2.3x)
+// 1. СНЕГ (новогодний фон, без производительности)
+// ============================================================================
+(function initSnow() {
+  const canvas = $('#snowCanvas');
+  const ctx = canvas.getContext('2d');
+  let w, h, flakes = [];
+  const COUNT = 55;
+
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  function makeFlake() {
+    return {
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: 1 + Math.random() * 2.2,
+      vy: 0.35 + Math.random() * 0.75,
+      vx: -0.25 + Math.random() * 0.5,
+      a: 0.25 + Math.random() * 0.5
+    };
+  }
+  function tick() {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#e0f2fe';
+    for (const f of flakes) {
+      ctx.globalAlpha = f.a;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+      f.y += f.vy;
+      f.x += f.vx;
+      if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+      if (f.x > w + 5) f.x = -5;
+      if (f.x < -5) f.x = w + 5;
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(tick);
+  }
+  window.addEventListener('resize', () => { resize(); flakes = Array.from({length: COUNT}, makeFlake); });
+  resize();
+  flakes = Array.from({length: COUNT}, makeFlake);
+  tick();
+})();
+
+// ============================================================================
+// 2. ОЗВУЧКА (Tatyana -> Google TTS -> Web Speech, 2.3×)
 // ============================================================================
 const TTSDept = {
   RATE: 2.3,
   queue: [],
-  idx: 0,
   playing: false,
   currentBtn: null,
-  audioCtx: null,
 
   splitText(text, maxLen = 180) {
     const parts = [];
     let buf = '';
-    const clean = String(text || '').replace(/https?:\/\/\S+/g, ' ').replace(/[*_`#]/g, '').replace(/\s+/g, ' ').trim();
+    const clean = String(text || '')
+      .replace(/https?:\/\/\S+/g, ' ')
+      .replace(/[*_`#]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
     if (!clean) return parts;
     const sentences = clean.split(/(?<=[.!?;:])\s+/);
     for (const s of sentences) {
@@ -536,6 +634,7 @@ const TTSDept = {
   },
 
   urlStreamElements(t) {
+    // Tatyana (Polly) — нормальный русский женский голос
     return 'https://api.streamelements.com/kappa/v2/speech?voice=Tatyana&speed=100&text=' + encodeURIComponent(t);
   },
 
@@ -543,15 +642,15 @@ const TTSDept = {
     return 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ru&q=' + encodeURIComponent(t);
   },
 
-  setSpeakingUI(on, btn) {
+  setUI(on, btn) {
     const topStop = $('#stopTtsTopBtn');
     if (topStop) topStop.style.display = on ? 'grid' : 'none';
     document.querySelectorAll('.speak-msg-btn').forEach(b => b.classList.remove('speaking'));
     if (on && btn) {
       btn.classList.add('speaking');
-      TTSDept.currentBtn = btn;
+      this.currentBtn = btn;
     } else {
-      TTSDept.currentBtn = null;
+      this.currentBtn = null;
     }
   },
 
@@ -559,40 +658,36 @@ const TTSDept = {
     this.playing = false;
     this.queue.forEach(a => { try { a.pause(); a.currentTime = 0; } catch {} });
     this.queue = [];
-    this.idx = 0;
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    this.setSpeakingUI(false);
+    this.setUI(false);
   },
 
-  speakWithAudioProvider(parts, urlMaker) {
+  speakWithProvider(parts, urlMaker) {
     return new Promise((resolve, reject) => {
       this.queue = parts.map(t => {
         const a = new Audio(urlMaker(t));
         a.preload = 'auto';
-        a.playbackRate = this.RATE; // фиксированная скорость 2.3x
+        a.preservesPitch = true;
+        a.playbackRate = this.RATE;
         return a;
       });
-      this.idx = 0;
+      let i = 0;
 
-      const playNext = (i) => {
+      const next = () => {
         if (!this.playing) return resolve();
-        if (i >= this.queue.length) {
-          this.playing = false;
-          return resolve();
-        }
-        const a = this.queue[i];
-        a.onended = () => playNext(i + 1);
-        a.onerror = () => reject(new Error('Ошибка загрузки аудио'));
+        if (i >= this.queue.length) { this.playing = false; return resolve(); }
+        const a = this.queue[i++];
+        a.onended = next;
+        a.onerror = () => reject(new Error('audio_error'));
         const p = a.play();
         if (p && p.catch) {
           p.catch(err => {
-            // Попытка выставить скорость после старта
             try { a.playbackRate = this.RATE; } catch {}
             reject(err);
           });
         }
       };
-      playNext(0);
+      next();
     });
   },
 
@@ -601,51 +696,54 @@ const TTSDept = {
     if (!clean) return;
     this.stop();
     this.playing = true;
-    this.setSpeakingUI(true, btn);
+    this.setUI(true, btn);
 
     const parts = this.splitText(clean, 180);
 
-    // 1. StreamElements Polly Tatyana
     try {
-      await this.speakWithAudioProvider(parts, t => this.urlStreamElements(t));
-      if (this.playing) this.setSpeakingUI(false);
+      await this.speakWithProvider(parts, t => this.urlStreamElements(t));
+      if (this.playing) this.setUI(false);
       return;
     } catch (e) {
       if (!this.playing) return;
     }
 
-    // 2. Google TTS
     try {
-      await this.speakWithAudioProvider(parts, t => this.urlGoogle(t));
-      if (this.playing) this.setSpeakingUI(false);
+      await this.speakWithProvider(parts, t => this.urlGoogle(t));
+      if (this.playing) this.setUI(false);
       return;
     } catch (e) {
       if (!this.playing) return;
     }
 
-    // 3. Системный speechSynthesis
     if ('speechSynthesis' in window) {
       const u = new SpeechSynthesisUtterance(clean);
       u.lang = 'ru-RU';
       u.rate = Math.min(this.RATE, 2.5);
       u.pitch = 1.05;
       const voices = window.speechSynthesis.getVoices();
-      const ruFemale = voices.find(v => v.lang.startsWith('ru') && /female|женск|alena|tatyana|milena/i.test(v.name))
+      const female = voices.find(v => v.lang.startsWith('ru') && /female|женск|alena|tatyana|milena|irina|svetlana|google/i.test(v.name))
         || voices.find(v => v.lang.startsWith('ru'));
-      if (ruFemale) u.voice = ruFemale;
-      u.onend = () => this.setSpeakingUI(false);
-      u.onerror = () => this.setSpeakingUI(false);
+      if (female) u.voice = female;
+      u.onend = () => this.setUI(false);
+      u.onerror = () => this.setUI(false);
       window.speechSynthesis.speak(u);
       return;
     }
 
-    this.setSpeakingUI(false);
+    this.setUI(false);
   }
 };
 
 // ============================================================================
-// 2. ТЕКСТОВЫЕ УТИЛИТЫ
+// 3. ТЕКСТОВЫЕ УТИЛИТЫ (без бага this.suffixes)
 // ============================================================================
+const SUFFIXES = [
+  'иями','ями','ами','ого','его','ому','ему','ыми','ими','ая','яя','ое','ее','ые','ие',
+  'ых','их','ый','ий','ой','ем','ом','ам','ям','ах','ях','ить','ешь','ете','ют','ут','ат','ят',
+  'ла','ли','ло','ть','ся','сь','ов','ев','ей','ую','юю','ою','ею','а','я','о','е','ы','и','у','ю','ь'
+];
+
 const TextTools = {
   normalize(s) {
     return (s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^а-яa-z0-9\s\-]/gi, ' ').replace(/\s+/g, ' ').trim();
@@ -654,203 +752,27 @@ const TextTools = {
     const n = this.normalize(s);
     return n ? n.split(' ').filter(Boolean) : [];
   },
-  replaceWholeWords(text, pairs) {
-    let out = text;
-    for (const [from, to] of pairs) {
-      const re = new RegExp(`(^|[^а-яёa-z0-9])${from}(?=$|[^а-яёa-z0-9])`, 'gi');
-      out = out.replace(re, (_, p1) => p1 + to);
-    }
-    return out;
-  }
-};
-
-const Stemmer = {
-  suffixes: [
-    'иями','ями','ами','ого','его','ому','ему','ыми','ими','ая','яя','ое','ее','ые','ие',
-    'ых','их','ый','ий','ой','ем','ом','ам','ям','ах','ях','ить','ешь','ете','ют','ут','ат','ят',
-    'ла','ли','ло','ть','ся','сь','ов','ев','ей','ую','юю','ою','ею','а','я','о','е','ы','и','у','ю','ь'
-  ],
   stem(word) {
     let w = (word || '').toLowerCase().replace(/ё/g, 'е');
     if (w.length <= 4) return w;
-    for (const suf of this.suffixes) {
-      if (w.length - suf.length >= 3 && w.endsWith(suf)) {
-        return w.slice(0, w.length - suf.length);
-      }
+    for (const suf of SUFFIXES) {
+      if (w.length - suf.length >= 3 && w.endsWith(suf)) return w.slice(0, w.length - suf.length);
     }
     return w;
   }
 };
 
-const TrigramEngine = {
-  wordTrigrams(word) {
-    const w = '^' + word + '$';
-    const out = [];
-    for (let i = 0; i < w.length - 2; i++) out.push(w.slice(i, i + 3));
-    return out;
-  },
-  vectorize(tokens, useStem = true) {
-    const vec = {};
-    for (const raw of tokens) {
-      const w = useStem ? Stemmer.stem(raw) : raw;
-      if (!w) continue;
-      const tris = this.wordTrigrams(w);
-      const weight = 1 / Math.sqrt(w.length + 1);
-      for (const t of tris) vec[t] = (vec[t] || 0) + weight;
-    }
-    return vec;
-  },
-  cosine(v1, v2) {
-    let dot = 0, n1 = 0, n2 = 0;
-    for (const k in v1) { n1 += v1[k] * v1[k]; if (v2[k]) dot += v1[k] * v2[k]; }
-    for (const k in v2) n2 += v2[k] * v2[k];
-    if (!n1 || !n2) return 0;
-    return dot / (Math.sqrt(n1) * Math.sqrt(n2));
-  },
-  sequenceSimilarity(qTokens, tTokens) {
-    if (!qTokens.length || !tTokens.length) return 0;
-    const qn = qTokens.join(' ');
-    const tn = tTokens.join(' ');
-    if (qn === tn) return 1;
-
-    if (tTokens.length <= qTokens.length) {
-      for (let i = 0; i <= qTokens.length - tTokens.length; i++) {
-        let ok = true;
-        for (let j = 0; j < tTokens.length; j++) {
-          if (qTokens[i + j] !== tTokens[j] && Stemmer.stem(qTokens[i + j]) !== Stemmer.stem(tTokens[j])) {
-            ok = false; break;
-          }
-        }
-        if (ok) {
-          const ratio = tTokens.length / qTokens.length;
-          return 0.85 + 0.15 * ratio;
-        }
-      }
-    }
-
-    const qStems = qTokens.map(Stemmer.stem);
-    const tStems = tTokens.map(Stemmer.stem);
-
-    let sum = 0;
-    for (let ti = 0; ti < tTokens.length; ti++) {
-      let best = 0;
-      const tw = tTokens[ti], ts = tStems[ti];
-      for (let qi = 0; qi < qTokens.length; qi++) {
-        const qw = qTokens[qi], qs = qStems[qi];
-        if (tw === qw || ts === qs) { best = 1; break; }
-        if (tw.length < 3 || qw.length < 3) continue;
-        const tVec = {}; for (const g of this.wordTrigrams(ts)) tVec[g] = 1;
-        const qVec = {}; for (const g of this.wordTrigrams(qs)) qVec[g] = 1;
-        const cos = this.cosine(qVec, tVec);
-        const lenPenalty = Math.min(ts.length, qs.length) / Math.max(ts.length, qs.length, 1);
-        const score = cos * (0.35 + 0.65 * lenPenalty);
-        if (score > best) best = score;
-      }
-      sum += best;
-    }
-    const wordLevel = sum / tTokens.length;
-    const wholeVec = this.cosine(this.vectorize(qTokens), this.vectorize(tTokens));
-    const lengthRatio = Math.min(qTokens.length, tTokens.length) / Math.max(qTokens.length, tTokens.length, 1);
-    return (0.72 * wordLevel + 0.28 * wholeVec) * (0.65 + 0.35 * lengthRatio);
-  },
-  softmax(scores, temp = 0.1) {
-    const max = Math.max(...scores);
-    const exps = scores.map(s => Math.exp((s - max) / temp));
-    const sum = exps.reduce((a, b) => a + b, 0) || 1;
-    return exps.map(e => e / sum);
-  }
-};
-
 // ============================================================================
-// 3. ОЧИСТКА ВВОДНЫХ СЛОВ
+// 4. ЛОКАЛЬНАЯ КОРРЕКТИРОВКА РУССКОГО (быстрая, без сети)
 // ============================================================================
-const FillerCleaner = {
-  fillerTokens: new Set([
-    'привет','приветик','прив','прев','здравствуй','здравствуйте','здрасте','хай','hello','hi','hey','салют','алло','ау',
-    'добрый','доброе','день','вечер','утро','слушай','смотри','скажи','подскажи','пожалуйста','можешь','интересно','кстати','помоги',
-    'будь','добра','любезна','а','ну','вот','значит'
-  ]),
-  strip(text) {
-    const rawTokens = (text || '').trim().split(/\s+/).filter(Boolean);
-    let i = 0;
-    while (i < rawTokens.length - 1) {
-      const clean = rawTokens[i].toLowerCase().replace(/[^а-яёa-z0-9]/gi, '');
-      if (this.fillerTokens.has(clean)) {
-        i++;
-      } else {
-        break;
-      }
-    }
-    const result = rawTokens.slice(i).join(' ').replace(/^[,!.\s-]+/, '').trim();
-    return result || (text || '').trim();
-  }
-};
-
-// ============================================================================
-// 4. ПРОВЕРКА РУССКОГО ЯЗЫКА
-// ============================================================================
-const RussianCheckDept = {
-  femalePairs: [
-    ['нашёл','нашла'], ['нашел','нашла'], ['проверил','проверила'], ['сделал','сделала'],
-    ['понял','поняла'], ['сказал','сказала'], ['написал','написала'], ['создал','создала'],
-    ['подобрал','подобрала'], ['получил','получила'], ['увидел','увидела'], ['посмотрел','посмотрела'],
-    ['готов','готова'], ['уверен','уверена'], ['рад','рада']
-  ],
-  typoPairs: [
-    ['прев','привет'], ['прв','привет'], ['здраствуй','здравствуй'],
-    ['пожалуста','пожалуйста'], ['спосибо','спасибо'], ['сечас','сейчас']
-  ],
-  banned: ['как языковая модель', 'я всего лишь', 'нейрослоп'],
-  knownCities: [
-    'Москва', 'Санкт-Петербург', 'Тамбов', 'Казань', 'Новосибирск', 'Екатеринбург',
-    'Нижний Новгород', 'Самара', 'Омск', 'Челябинск', 'Ростов-на-Дону', 'Уфа',
-    'Красноярск', 'Воронеж', 'Пермь', 'Волгоград', 'Сочи', 'Тюмень', 'Саратов', 'Тула'
-  ],
-
-  localCorrect(text) {
+const RussianClean = {
+  clean(text) {
     if (!text) return '';
     let t = String(text);
     t = t.replace(/[\u{1F300}-\u{1FAFF}\u{2700}-\u{27BF}\u{2600}-\u{26FF}]/gu, '');
-    for (const b of this.banned) t = t.replace(new RegExp(b, 'gi'), '');
     t = t.replace(/\s+([,.!?;:])/g, '$1').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n');
-    t = TextTools.replaceWholeWords(t, this.typoPairs);
-    t = TextTools.replaceWholeWords(t, this.femalePairs);
     t = t.trim();
-    if (!t) return '';
-    for (const city of this.knownCities) {
-      const re = new RegExp(`(^|[^а-яёa-z])${city}(?=$|[^а-яёa-z])`, 'gi');
-      t = t.replace(re, (_, p1) => p1 + city);
-    }
-    t = t.charAt(0).toUpperCase() + t.slice(1);
-    if (!/[.!?…]$/.test(t) && t.length > 2) t += '.';
     return t;
-  },
-
-  async check(text) {
-    const local = this.localCorrect(text);
-    try {
-      const ctrl = new AbortController();
-      const tm = setTimeout(() => ctrl.abort(), 1000);
-      const res = await fetch('https://api.languagetool.org/v2/check', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ text: local, language: 'ru-RU' }),
-        signal: ctrl.signal
-      });
-      clearTimeout(tm);
-      if (!res.ok) return local;
-      const data = await res.json();
-      const matches = data.matches || [];
-      if (!matches.length) return local;
-      let out = local;
-      for (let i = matches.length - 1; i >= 0; i--) {
-        const m = matches[i];
-        if (m.replacements && m.replacements.length) {
-          out = out.slice(0, m.offset) + m.replacements[0].value + out.slice(m.offset + m.length);
-        }
-      }
-      return this.localCorrect(out);
-    } catch { return local; }
   }
 };
 
@@ -860,34 +782,23 @@ const RussianCheckDept = {
 const MemoryDept = {
   facts: {},
   load() {
-    try { this.facts = JSON.parse(localStorage.getItem('alexandra_memory_v35') || '{}'); } catch { this.facts = {}; }
+    try { this.facts = JSON.parse(localStorage.getItem('alexandra_memory_v40') || '{}'); } catch { this.facts = {}; }
   },
-  save() { localStorage.setItem('alexandra_memory_v35', JSON.stringify(this.facts)); },
-  normalizeCity(raw) {
-    const map = {
-      'москве': 'Москва', 'москва': 'Москва', 'тамбове': 'Тамбов', 'тамбов': 'Тамбов',
-      'петербурге': 'Санкт-Петербург', 'спб': 'Санкт-Петербург', 'питере': 'Санкт-Петербург',
-      'казани': 'Казань', 'сочи': 'Сочи', 'новосибирске': 'Новосибирск', 'екатеринбурге': 'Екатеринбург',
-      'самаре': 'Самара', 'омске': 'Омск', 'уфе': 'Уфа', 'перми': 'Пермь', 'туле': 'Тула',
-      'воронеже': 'Воронеж', 'волгограде': 'Волгоград', 'тюмени': 'Тюмень', 'саратове': 'Саратов'
-    };
-    const low = raw.toLowerCase().replace(/ё/g, 'е');
-    if (map[low]) return map[low];
-    return raw.charAt(0).toUpperCase() + raw.slice(1);
-  },
+  save() { localStorage.setItem('alexandra_memory_v40', JSON.stringify(this.facts)); },
   learn(text) {
     const t = text.toLowerCase();
     const nameM = t.match(/(?:меня зовут|моё имя|мое имя)\s+([а-яёa-z\-]+)/i);
     if (nameM) {
       this.facts.userName = nameM[1][0].toUpperCase() + nameM[1].slice(1);
       this.save();
-      return `Запомнила, что вас зовут ${this.facts.userName}.`;
+      return `Запомнила, вас зовут ${this.facts.userName}.`;
     }
     const cityM = t.match(/(?:мой город|я живу в|я из)\s+([а-яёa-z\-]+)/i);
     if (cityM) {
-      this.facts.userCity = this.normalizeCity(cityM[1]);
+      const c = cityM[1];
+      this.facts.userCity = c[0].toUpperCase() + c.slice(1);
       this.save();
-      return `Запомнила, что ваш город — ${this.facts.userCity}.`;
+      return `Запомнила, ваш город — ${this.facts.userCity}.`;
     }
     const memM = text.match(/^запомни[,:\s]+(?:что\s+)?(.+)$/i);
     if (memM) {
@@ -900,140 +811,189 @@ const MemoryDept = {
 };
 
 const ContextDept = {
-  ctx: { lastIntent: null, city: null, currency: null, coin: null, translate: null, topic: null, weatherTime: null },
+  ctx: { lastIntent: null, city: null, currency: null, coin: null, weatherTime: null },
   update(patch) { this.ctx = { ...this.ctx, ...patch }; },
-  reset() { this.ctx = { lastIntent: null, city: null, currency: null, coin: null, translate: null, topic: null, weatherTime: null }; }
+  reset() { this.ctx = { lastIntent: null, city: null, currency: null, coin: null, weatherTime: null }; }
 };
 
 // ============================================================================
-// 6. БАЗА INSTRUKCIA
+// 6. ОТКРЫТАЯ МОДЕЛЬ (Pollinations: гонка POST + GET, быстрый ответ)
 // ============================================================================
-const BUILTIN_FALLBACK = [
-  {
-    id: 'greeting', category: 'basic',
-    triggers: ['привет','приветик','прив','прев','здравствуй','здравствуйте','добрый день','добрый вечер','доброе утро','хай','hello','hi','hey','салют','алло'],
-    answers: ['Привет. Я Александра. Чем могу помочь?','Здравствуйте. Чем могу быть полезна?','Приветствую. Слушаю вас.']
+const LLMDept = {
+  systemPrompt() {
+    const mem = [];
+    if (MemoryDept.facts.userName) mem.push(`Пользователя зовут ${MemoryDept.facts.userName}.`);
+    if (MemoryDept.facts.userCity) mem.push(`Город пользователя: ${MemoryDept.facts.userCity}.`);
+    if (MemoryDept.facts.note) mem.push(`Заметка: ${MemoryDept.facts.note}.`);
+    return [
+      'Ты — Александра, дружелюбный русский цифровой ассистент.',
+      'Говори о себе в женском роде (поняла, сделала, нашла).',
+      'Отвечай естественным, грамотным русским языком, кратко и по делу, если не просят длинный текст.',
+      'Понимай опечатки и не переспрашивай по мелочам.',
+      'Не используй эмодзи и смайлы.',
+      'Не пиши фразы вроде "как языковая модель".',
+      mem.join(' ')
+    ].join(' ');
   },
-  {
-    id: 'farewell', category: 'basic',
-    triggers: ['пока','до свидания','до встречи','прощай','бай','спокойной ночи','доброй ночи','увидимся','всего доброго'],
-    answers: ['До встречи. Буду рядом, когда понадоблюсь.','Всего доброго. Хорошего дня.','Пока. Обращайтесь в любое время.']
-  },
-  {
-    id: 'who_are_you', category: 'basic',
-    triggers: ['кто ты','как тебя зовут','твое имя','представься','расскажи о себе','ты бот','ты нейросеть','ты робот'],
-    answers: ['Я Александра — минималистичный цифровой ассистент.','Меня зовут Александра. Я цифровой помощник в браузере.']
-  },
-  {
-    id: 'age_version', category: 'basic',
-    triggers: ['сколько тебе лет','твой возраст','какая версия','твоя версия'],
-    answers: ['Мне 3.5 версии. Я цифровой ассистент Александра.','Активна версия 3.5.0 с голосом 2.3x и виджетами.']
-  },
-  {
-    id: 'thanks', category: 'basic',
-    triggers: ['спасибо','благодарю','спс','пасиб','сенкс'],
-    answers: ['Пожалуйста. Обращайтесь, если понадобится помощь.','Рада была помочь.','Всегда пожалуйста.']
-  }
-];
 
-const InstrukciaDept = {
-  topics: [],
-  lastAnswerByTopic: {},
-
-  async init() {
-    let data = null;
-    try {
-      const url = new URL('Instrukcia.json', location.href);
-      url.searchParams.set('t', String(Date.now()));
-      const r = await fetch(url, { cache: 'no-store' });
-      if (r.ok) data = await r.json();
-    } catch {}
-
-    let rawTopics = (data && Array.isArray(data.topics)) ? data.topics.slice() : BUILTIN_FALLBACK.slice();
-
-    try {
-      const custom = JSON.parse(localStorage.getItem(CUSTOM_RULES_KEY) || '[]');
-      for (const c of custom) {
-        rawTopics.push({
-          id: 'custom_' + Math.random().toString(36).slice(2, 8),
-          category: 'basic',
-          triggers: [c.question],
-          answers: [c.answer],
-          custom: true
-        });
+  buildHistoryMessages(chat, currentText) {
+    const msgs = [];
+    if (chat && Array.isArray(chat.messages)) {
+      for (const m of chat.messages.slice(-8)) {
+        if (!m.text) continue;
+        msgs.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.text.slice(0, 1200) });
       }
-    } catch {}
-
-    this.topics = rawTopics.map(t => ({
-      ...t,
-      triggerTokenLists: (t.triggers || []).map(x => TextTools.tokens(x)).filter(arr => arr.length > 0)
-    }));
-  },
-
-  match(qTokens) {
-    if (!this.topics.length || !qTokens.length) return null;
-    const scores = this.topics.map(topic => {
-      let best = 0;
-      for (const tTokens of topic.triggerTokenLists) {
-        const sim = TrigramEngine.sequenceSimilarity(qTokens, tTokens);
-        if (sim > best) best = sim;
-      }
-      return best;
-    });
-    const probs = TrigramEngine.softmax(scores, 0.1);
-    let bestIdx = 0;
-    for (let i = 1; i < scores.length; i++) if (scores[i] > scores[bestIdx]) bestIdx = i;
-
-    const bestScore = scores[bestIdx];
-    const bestProb = probs[bestIdx];
-    if (bestScore < 0.62) return null;
-
-    const topic = this.topics[bestIdx];
-    const answers = (topic.answers && topic.answers.length) ? topic.answers : ['Поняла.'];
-    let idx = Math.floor(Math.random() * answers.length);
-    if (answers.length > 1 && this.lastAnswerByTopic[topic.id] === answers[idx]) idx = (idx + 1) % answers.length;
-    this.lastAnswerByTopic[topic.id] = answers[idx];
-
-    return { topicId: topic.id, category: topic.category || 'basic', answer: answers[idx], score: bestScore, probability: bestProb };
-  }
-};
-
-// ============================================================================
-// 7. РАЗМЫШЛЕНИЕ / УТОЧНЕНИЯ
-// ============================================================================
-const ThoughtDept = {
-  isDeclarative(text, tokens) {
-    const t = (text || '').trim();
-    if (!t || tokens.length < 3) return false;
-    if (/\?$/.test(t)) return false;
-    const first = tokens[0];
-    const commands = ['нарисуй','сгенерируй','напиши','переведи','найди','покажи','скажи','посчитай','запомни','расскажи','объясни','придумай','пошути','сделай','создай'];
-    if (commands.includes(first)) return false;
-    return true;
-  },
-  generateFollowUp(text, tokens) {
-    const t = text.toLowerCase();
-    if (/погод|ясн|дожд|снег|тепл|холод|облач|солнеч/.test(t)) {
-      if (/завтра/.test(t)) return 'Поняла. А послезавтра погода будет такой же? Могу проверить прогноз по Open-Meteo.';
-      if (/сегодня/.test(t)) return 'Поняла. А завтра погода будет такой же? Могу уточнить прогноз.';
-      return 'Поняла, что речь о погоде. Хотите, проверю прогноз на завтра или на 3 дня?';
     }
-    const stop = new Set(['это','очень','просто','будет','было','буду','меня','тебя','тебе','нам','вам','они','как','что','так','уже','ещё','еще','или','для','при','над','под','без','через','после','перед','моя','мой','твоя','твой']);
-    const candidates = tokens.filter(w => w.length > 3 && !stop.has(w));
-    candidates.sort((a, b) => b.length - a.length);
-    const topic = candidates[0];
-    const pool = [
-      topic ? `Поняла, что речь о «${topic}». Рассказать подробнее или уточнить детали?` : 'Ага, поняла. Что ещё расскажете?',
-      topic ? `Приняла к сведению про «${topic}». А что именно вас интересует больше всего?` : 'Поняла. Расскажете чуть подробнее?',
-      'Ага, поняла. Что ещё расскажете?',
-      'Поняла, а что было дальше?'
+    msgs.push({ role: 'user', content: currentText });
+    return msgs;
+  },
+
+  fetchWithTimeout(url, options, ms) {
+    const ctrl = new AbortController();
+    const tm = setTimeout(() => ctrl.abort(), ms);
+    return fetch(url, { ...options, signal: ctrl.signal }).finally(() => clearTimeout(tm));
+  },
+
+  async askOpenAICompat(customBase, customKey, model, messages, timeoutMs = 12000) {
+    const base = (customBase || 'https://text.pollinations.ai').replace(/\/$/, '');
+    const headers = { 'Content-Type': 'application/json' };
+    if (customKey) headers['Authorization'] = `Bearer ${customKey}`;
+    const res = await this.fetchWithTimeout(`${base}/openai`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        model,
+        messages,
+        temperature: 0.75,
+        max_tokens: 900
+      })
+    }, timeoutMs);
+    if (!res.ok) throw new Error('llm_http_' + res.status);
+    const data = await res.json();
+    const txt = data?.choices?.[0]?.message?.content?.trim();
+    if (!txt) throw new Error('empty_llm');
+    return txt;
+  },
+
+  async askPollinationsGet(promptText, timeoutMs = 10000) {
+    const sys = this.systemPrompt();
+    const full = `${sys}\n\nЗапрос пользователя: ${promptText}\n\nОтветь на русском языке без эмодзи.`;
+    const url = `https://text.pollinations.ai/${encodeURIComponent(full)}?model=openai-fast&seed=${Math.floor(Math.random()*999999)}`;
+    const res = await this.fetchWithTimeout(url, { method: 'GET' }, timeoutMs);
+    if (!res.ok) throw new Error('get_http_' + res.status);
+    const txt = (await res.text()).trim();
+    if (!txt) throw new Error('empty_get');
+    return txt;
+  },
+
+  async ask(rawText, chat) {
+    const messages = [
+      { role: 'system', content: this.systemPrompt() },
+      ...this.buildHistoryMessages(chat, rawText)
     ];
-    return pool[Math.floor(Math.random() * pool.length)];
+
+    const custom = state.settings?.customLLM || {};
+    const attempts = [];
+
+    if (custom.baseUrl) {
+      attempts.push(() => this.askOpenAICompat(custom.baseUrl, custom.apiKey, custom.model || 'gpt-4o-mini', messages, 14000));
+    } else {
+      // Гонка: POST openai-fast + POST openai + GET pollinations
+      attempts.push(() => this.askOpenAICompat('https://text.pollinations.ai', '', 'openai-fast', messages, 10000));
+      attempts.push(() => this.askPollinationsGet(rawText, 9000));
+      attempts.push(() => this.askOpenAICompat('https://text.pollinations.ai', '', 'openai', messages, 12000));
+    }
+
+    try {
+      const text = await Promise.any(attempts.map(fn => fn()));
+      return { text: RussianClean.clean(text), source: custom.baseUrl ? `Источник: ${custom.model || 'custom LLM'}.` : 'Источник: открытая модель.' };
+    } catch {
+      // Быстрый локальный фоллбэк для базовых фраз
+      const fallback = this.localFallback(rawText);
+      return { text: fallback, source: 'Источник: локальный резерв.' };
+    }
+  },
+
+  localFallback(rawText) {
+    const t = rawText.toLowerCase().trim();
+    if (/^(привет|здравствуй|здравствуйте|добрый день|добрый вечер|доброе утро|хай|прив)/.test(t)) {
+      return 'Привет! Я Александра. Чем могу помочь сегодня?';
+    }
+    if (/^(пока|до свидания|до встречи|прощай|спокойной ночи|бай)/.test(t)) {
+      return 'До встречи! Хорошего дня и новогоднего настроения.';
+    }
+    if (/как дела|как ты|как настроение/.test(t)) {
+      return 'У меня всё отлично, готова помогать. А как ваши дела?';
+    }
+    if (/кто ты|как тебя зовут|твоё имя/.test(t)) {
+      return 'Я Александра, ваш цифровой ассистент. Могу отвечать на вопросы, писать тексты, рисовать картинки и показывать погоду.';
+    }
+    if (/спасибо|благодарю/.test(t)) {
+      return 'Пожалуйста! Рада была помочь.';
+    }
+    if (/ты глупая|ты тупая/.test(t)) {
+      return 'Извините, если я расстроила ответом. Уточните, что именно нужно исправить, и я постараюсь лучше.';
+    }
+    if (/шутк|анекдот|пошути/.test(t)) {
+      return 'Почему снеговик не пошёл в школу? Потому что растаял от волнения перед контрольной.';
+    }
+    return 'Поняла вас. Сейчас открытая модель немного перегружена — попробуйте отправить вопрос ещё раз через пару секунд.';
+  },
+
+  // Быстрое улучшение промпта для картинок (перевод на английский + детали)
+  async enhanceImagePrompt(rawPrompt) {
+    const sys = 'Rewrite the user request into a concise, vivid English image generation prompt. Include subject, setting, lighting, style, high detail. Return only the prompt, no quotes, no explanations.';
+    const messages = [
+      { role: 'system', content: sys },
+      { role: 'user', content: rawPrompt }
+    ];
+    try {
+      const txt = await Promise.any([
+        this.askOpenAICompat('https://text.pollinations.ai', '', 'openai-fast', messages, 5000),
+        this.askPollinationsGet(`English image prompt for: ${rawPrompt}`, 4500)
+      ]);
+      const clean = txt.replace(/^["'`]+|["'`]+$/g, '').replace(/\s+/g, ' ').trim();
+      return clean || (rawPrompt + ', high detail, cinematic lighting, 4k');
+    } catch {
+      return rawPrompt + ', high detail, cinematic lighting, 4k';
+    }
   }
 };
 
 // ============================================================================
-// 8. ПОГОДА
+// 7. ОТДЕЛ КАРТИНОК (Flux + улучшенный промпт + seed)
+// ============================================================================
+const ImageDept = {
+  isIntent(tokens) {
+    if (!tokens.length) return false;
+    return tokens.some(t => t.startsWith('нарис') || t.startsWith('сгенер') || t === 'рисуй' || t.startsWith('картин') || t.startsWith('изображ') || t.startsWith('облож') || t === 'арт' || t === 'портрет' || t === 'пейзаж');
+  },
+  extractPrompt(raw) {
+    return raw
+      .replace(/^(пожалуйста[,\s]+)?(нарисуй|сгенерируй|создай|сделай|покажи|рисуй)[,\s]+/i, '')
+      .replace(/\b(картинку|картинки|изображение|обложку|рисунок|арт|иллюстрацию|портрет|пейзаж)\b/gi, '')
+      .replace(/[?!.]/g, '')
+      .trim() || 'winter new year landscape with snow and lights';
+  },
+  async run(rawText) {
+    const orig = this.extractPrompt(rawText);
+    const enhanced = await LLMDept.enhanceImagePrompt(orig);
+    const seed = Math.floor(Math.random() * 1000000);
+    const urlFlux = `https://image.pollinations.ai/prompt/${encodeURIComponent(enhanced)}?width=1024&height=576&model=flux&nologo=true&enhance=false&seed=${seed}`;
+    const urlTurbo = `https://image.pollinations.ai/prompt/${encodeURIComponent(enhanced)}?width=1024&height=576&model=turbo&nologo=true&seed=${seed}`;
+    return {
+      text: `Нарисовала изображение по запросу «${orig}». Промпт улучшен моделью: «${enhanced}». Картинка остаётся на вашем устройстве.`,
+      intent: 'image',
+      source: 'Источник: Pollinations (Flux).',
+      imageUrl: urlFlux,
+      fallbackImageUrl: urlTurbo,
+      widget: null
+    };
+  }
+};
+
+// ============================================================================
+// 8. ПОГОДА (Open-Meteo + виджет)
 // ============================================================================
 const WeatherDept = {
   codeDesc(code) {
@@ -1052,7 +1012,8 @@ const WeatherDept = {
     if (idx >= 0 && tokens[idx + 1]) {
       const cand = tokens[idx + 1];
       if (!['какое','какая','какой','сколько'].includes(cand)) {
-        return MemoryDept.normalizeCity(cand);
+        const map = {'москве':'Москва','тамбове':'Тамбов','петербурге':'Санкт-Петербург','спб':'Санкт-Петербург','казани':'Казань'};
+        return map[cand] || (cand[0].toUpperCase() + cand.slice(1));
       }
     }
     if (/москв/i.test(text)) return 'Москва';
@@ -1060,8 +1021,7 @@ const WeatherDept = {
     if (/петербург|спб|питер/i.test(text)) return 'Санкт-Петербург';
     if (/казан/i.test(text)) return 'Казань';
     if (/сочи/i.test(text)) return 'Сочи';
-    if (fallback) return fallback;
-    return MemoryDept.facts.userCity || 'Москва';
+    return fallback || MemoryDept.facts.userCity || 'Москва';
   },
   async run(text, tokens) {
     let city = this.extractCity(tokens, text, ContextDept.ctx.city);
@@ -1074,14 +1034,11 @@ const WeatherDept = {
 
     try {
       const g = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=ru`);
-      if (!g.ok) throw new Error('geocoding');
       const gd = await g.json();
       const place = gd?.results?.[0];
       if (!place) return { text: `Не нашла город ${city}. Уточните название.`, intent: 'weather', source: null, widget: null };
 
-      const wUrl = `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&forecast_days=3&timezone=auto`;
-      const w = await fetch(wUrl);
-      if (!w.ok) throw new Error('weather');
+      const w = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&forecast_days=3&timezone=auto`);
       const wd = await w.json();
       const cur = wd.current || {};
       const daily = wd.daily || {};
@@ -1102,42 +1059,38 @@ const WeatherDept = {
         }))
       };
 
-      let textOut = `Проверила погоду через Open-Meteo для города ${place.name}: сейчас ${cur.temperature_2m}°C, ${weatherWidget.desc.toLowerCase()}, влажность ${cur.relative_humidity_2m}%, ветер ${cur.wind_speed_10m} м/с.`;
+      let textOut = `Погода в ${place.name} сейчас: ${cur.temperature_2m}°C, ${weatherWidget.desc.toLowerCase()}, влажность ${cur.relative_humidity_2m}%, ветер ${cur.wind_speed_10m} м/с.`;
       if (tf === 'day1' && weatherWidget.days[1]) {
         const d = weatherWidget.days[1];
-        textOut = `Прогноз на завтра для города ${place.name}: от ${d.min}°C до ${d.max}°C, ${d.desc.toLowerCase()}, вероятность осадков ${d.precip}%.`;
+        textOut = `Прогноз на завтра в ${place.name}: от ${d.min}°C до ${d.max}°C, ${d.desc.toLowerCase()}, осадки ${d.precip}%.`;
       } else if (tf === 'day2' && weatherWidget.days[2]) {
         const d = weatherWidget.days[2];
-        textOut = `Прогноз на послезавтра для города ${place.name}: от ${d.min}°C до ${d.max}°C, ${d.desc.toLowerCase()}, вероятность осадков ${d.precip}%.`;
+        textOut = `Прогноз на послезавтра в ${place.name}: от ${d.min}°C до ${d.max}°C, ${d.desc.toLowerCase()}, осадки ${d.precip}%.`;
       } else if (tf === '3days') {
-        textOut = `Прогноз на 3 дня для города ${place.name}: ${weatherWidget.days.map(d => `${d.date}: ${d.min}..${d.max}°C, осадки ${d.precip}%`).join('; ')}.`;
+        textOut = `Прогноз на 3 дня в ${place.name}: ${weatherWidget.days.map(d => `${d.date}: ${d.min}..${d.max}°C, осадки ${d.precip}%`).join('; ')}.`;
       }
-
       return { text: textOut, intent: 'weather', source: 'Источник: Open-Meteo.', widget: weatherWidget };
     } catch {
-      return { text: 'Не удалось получить данные о погоде из открытого источника. Попробуйте позже.', intent: 'weather', source: null, widget: null };
+      return { text: 'Не удалось загрузить погоду из Open-Meteo. Попробуйте позже.', intent: 'weather', source: null, widget: null };
     }
   }
 };
 
 // ============================================================================
-// 9. ВАЛЮТЫ
+// 9. ВАЛЮТЫ И КРИПТА (с виджетами)
 // ============================================================================
 const CurrencyDept = {
   map: {
-    'доллар':'usd', 'доллары':'usd', 'долларов':'usd', 'usd':'usd', '$':'usd',
-    'евро':'eur', 'eur':'eur', '€':'eur',
-    'рубль':'rub', 'рубля':'rub', 'рублей':'rub', 'рублю':'rub', 'rub':'rub', '₽':'rub',
-    'фунт':'gbp', 'фунтов':'gbp', 'gbp':'gbp', '£':'gbp',
-    'юань':'cny', 'юаней':'cny', 'cny':'cny',
-    'тенге':'kzt', 'kzt':'kzt', 'лира':'try', 'try':'try', 'франк':'chf', 'chf':'chf'
+    'доллар':'usd','доллары':'usd','долларов':'usd','usd':'usd','$':'usd',
+    'евро':'eur','eur':'eur','€':'eur',
+    'рубль':'rub','рубля':'rub','рублей':'rub','рублю':'rub','rub':'rub','₽':'rub',
+    'фунт':'gbp','фунтов':'gbp','gbp':'gbp','£':'gbp',
+    'юань':'cny','юаней':'cny','cny':'cny'
   },
   parsePair(text, fallback) {
     const tokens = TextTools.tokens(text);
     const found = [];
-    for (const tok of tokens) {
-      if (this.map[tok]) found.push(this.map[tok]);
-    }
+    for (const tok of tokens) if (this.map[tok]) found.push(this.map[tok]);
     const unique = [...new Set(found)];
     if (unique.length >= 2) return [unique[0], unique[1]];
     if (unique.length === 1 && fallback) {
@@ -1147,37 +1100,21 @@ const CurrencyDept = {
     return fallback || ['usd', 'rub'];
   },
   async run(text) {
-    let [from, to] = this.parsePair(text, ContextDept.ctx.currency);
-    if (/^а\s+(евро|доллар|рубл|фунт|юан)/i.test(text.trim())) {
-      [from, to] = this.parsePair(text, ContextDept.ctx.currency || ['usd','rub']);
-    }
+    const [from, to] = this.parsePair(text, ContextDept.ctx.currency);
     ContextDept.update({ lastIntent: 'currency', currency: [from, to] });
     try {
       const r = await fetch(`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/${from}.json`);
-      if (!r.ok) throw new Error('currency-api');
       const d = await r.json();
       const rate = d?.[from]?.[to];
       if (!rate) throw new Error('no rate');
-      const widget = { type: 'currency', from: from.toUpperCase(), to: to.toUpperCase(), rate: Number(rate).toFixed(4), source: 'Currency API (jsDelivr)' };
-      return { text: `Проверила курс: 1 ${widget.from} ≈ ${widget.rate} ${widget.to}.`, intent: 'currency', source: 'Источник: Currency API.', widget };
+      const widget = { type: 'currency', from: from.toUpperCase(), to: to.toUpperCase(), rate: Number(rate).toFixed(4), source: 'Currency API' };
+      return { text: `Курс: 1 ${widget.from} ≈ ${widget.rate} ${widget.to}.`, intent: 'currency', source: 'Источник: Currency API.', widget };
     } catch {
-      try {
-        const r2 = await fetch(`https://open.er-api.com/v6/latest/${from.toUpperCase()}`);
-        const d2 = await r2.json();
-        const rate = d2?.rates?.[to.toUpperCase()];
-        if (rate) {
-          const widget = { type: 'currency', from: from.toUpperCase(), to: to.toUpperCase(), rate: Number(rate).toFixed(4), source: 'ExchangeRate-API' };
-          return { text: `Проверила курс: 1 ${widget.from} ≈ ${widget.rate} ${widget.to}.`, intent: 'currency', source: 'Источник: ExchangeRate-API.', widget };
-        }
-      } catch {}
-      return { text: 'Не удалось получить курс валют из открытого источника.', intent: 'currency', source: null, widget: null };
+      return { text: 'Не удалось получить курс валют.', intent: 'currency', source: null, widget: null };
     }
   }
 };
 
-// ============================================================================
-// 10. КРИПТОВАЛЮТЫ
-// ============================================================================
 const CryptoDept = {
   coins: [
     { keys: ['биткоин','btc','bitcoin'], cg: 'bitcoin', label: 'BTC' },
@@ -1187,9 +1124,7 @@ const CryptoDept = {
   ],
   detect(tokens, fallbackLabel) {
     for (const tok of tokens) {
-      for (const c of this.coins) {
-        if (c.keys.includes(tok) || (tok.length >= 4 && c.keys.some(k => k.startsWith(tok)))) return c;
-      }
+      for (const c of this.coins) if (c.keys.includes(tok)) return c;
     }
     if (fallbackLabel) return this.coins.find(c => c.label === fallbackLabel) || this.coins[0];
     return this.coins[0];
@@ -1199,7 +1134,6 @@ const CryptoDept = {
     ContextDept.update({ lastIntent: 'crypto', coin: coin.label });
     try {
       const r = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${coin.cg}&vs_currencies=usd,rub&include_24hr_change=true`);
-      if (!r.ok) throw new Error('cg');
       const d = await r.json();
       const info = d?.[coin.cg];
       if (!info) throw new Error('no coin');
@@ -1211,264 +1145,19 @@ const CryptoDept = {
         change: info.usd_24h_change ? Number(info.usd_24h_change).toFixed(2) : null
       };
       return {
-        text: `Проверила курс ${coin.label} через CoinGecko: ${widget.usd} USD / ${widget.rub} RUB${widget.change ? ` (за 24ч: ${widget.change}%)` : ''}.`,
+        text: `Курс ${coin.label}: ${widget.usd} USD / ${widget.rub} RUB${widget.change ? ` (за 24ч: ${widget.change}%)` : ''}.`,
         intent: 'crypto',
         source: 'Источник: CoinGecko.',
         widget
       };
     } catch {
-      return { text: `Не удалось получить курс ${coin.label} из открытого источника.`, intent: 'crypto', source: null, widget: null };
+      return { text: `Не удалось получить курс ${coin.label}.`, intent: 'crypto', source: null, widget: null };
     }
   }
 };
 
 // ============================================================================
-// 11. ПЕРЕВОД
-// ============================================================================
-const TranslateDept = {
-  async run(text) {
-    const phrase = text.replace(/переведи|перевод|translate/gi, '').trim() || ContextDept.ctx.translate || text;
-    ContextDept.update({ lastIntent: 'translation', translate: phrase });
-    const hasCyr = /[а-яё]/i.test(phrase);
-    const pair = hasCyr ? 'ru|en' : 'en|ru';
-    const [from, to] = pair.split('|');
-    try {
-      const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(phrase)}&langpair=${pair}`);
-      if (!r.ok) throw new Error('mm');
-      const d = await r.json();
-      const translated = d?.responseData?.translatedText;
-      if (!translated) throw new Error('no tr');
-      const widget = { type: 'translation', from: from.toUpperCase(), to: to.toUpperCase(), original: phrase, translated };
-      return { text: `Перевела через MyMemory: «${phrase}» — «${translated}».`, intent: 'translation', source: 'Источник: MyMemory.', widget };
-    } catch {
-      return { text: 'Не удалось выполнить перевод через открытый сервис.', intent: 'translation', source: null, widget: null };
-    }
-  }
-};
-
-// ============================================================================
-// 12. ВИКИПЕДИЯ + ДАТЫ
-// ============================================================================
-const SearchDept = {
-  monthsRu: {
-    '01':'января','02':'февраля','03':'марта','04':'апреля','05':'мая','06':'июня',
-    '07':'июля','08':'августа','09':'сентября','10':'октября','11':'ноября','12':'декабря'
-  },
-  questionWords: new Set([
-    'пожалуйста','когда','где','кто','что','какой','какая','какое','какие','какого','какую',
-    'в','на','из','у','о','об','про','каком','какому','году','городе','числа','месяца',
-    'родился','родилась','родились','родиться','дата','рождения','день','год','возраст'
-  ]),
-  extractEntity(tokens) {
-    const filtered = tokens.filter(t => !this.questionWords.has(t));
-    return filtered.join(' ').trim();
-  },
-  async searchTitle(query) {
-    const sr = await fetch(`https://ru.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*`);
-    const sd = await sr.json();
-    return sd?.query?.search?.[0]?.title || null;
-  },
-  async birthDate(entity) {
-    try {
-      const title = await this.searchTitle(entity);
-      if (!title) return null;
-
-      const pp = await fetch(`https://ru.wikipedia.org/w/api.php?action=query&prop=pageprops&titles=${encodeURIComponent(title)}&format=json&origin=*`);
-      const ppd = await pp.json();
-      const page = Object.values(ppd?.query?.pages || {})[0];
-      const qid = page?.pageprops?.wikibase_item;
-
-      if (qid) {
-        const wd = await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(qid)}&props=claims&format=json&origin=*`);
-        const wdd = await wd.json();
-        const claims = wdd?.entities?.[qid]?.claims;
-        const p569 = claims?.P569?.[0]?.mainsnak?.datavalue?.value?.time;
-        if (p569) {
-          const m = p569.match(/[+-](\d{4})-(\d{2})-(\d{2})/);
-          if (m) {
-            const year = m[1], month = m[2], day = m[3];
-            const dateStr = `${Number(day)} ${this.monthsRu[month] || month} ${year}`;
-            const cap = entity.charAt(0).toUpperCase() + entity.slice(1);
-            return `${cap} — дата рождения: ${dateStr} года.`;
-          }
-        }
-      }
-
-      const sm = await fetch(`https://ru.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
-      if (sm.ok) {
-        const smd = await sm.json();
-        const extract = smd.extract || '';
-        const m = extract.match(/(?:род\.?\s*|родил(?:ся|ась)\s*)([^.,;)]+)/i);
-        if (m) return `${entity} — ${m[0].replace(/^род\.?\s*/i, 'родился ')}.`;
-        return extract.slice(0, 420);
-      }
-    } catch {}
-    return null;
-  },
-  async run(rawText, tokens) {
-    const t = rawText.toLowerCase();
-
-    if (/(когда|в\s+каком\s+году|какого\s+числа|дата\s+рождения|день\s+рождения|год\s+рождения)/.test(t) && /(родил|рождения|родиться)/.test(t)) {
-      const entity = this.extractEntity(tokens);
-      if (entity) {
-        ContextDept.update({ lastIntent: 'search', topic: entity });
-        const ans = await this.birthDate(entity);
-        if (ans) return { text: ans, intent: 'search', source: 'Источник: Википедия.', widget: null };
-      }
-    }
-
-    const topic = this.extractEntity(tokens) || ContextDept.ctx.topic;
-    if (!topic) return null;
-    ContextDept.update({ lastIntent: 'search', topic });
-
-    try {
-      const title = await this.searchTitle(topic);
-      if (!title) return null;
-      const sm = await fetch(`https://ru.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
-      if (sm.ok) {
-        const smd = await sm.json();
-        const extract = (smd.extract || '').trim();
-        if (extract) return { text: extract.slice(0, 520), intent: 'search', source: 'Источник: Википедия.', widget: null };
-      }
-    } catch {}
-    return null;
-  }
-};
-
-// ============================================================================
-// 13. КРЕАТИВ, КАРТИНКИ, ШУТКИ, ДОП API
-// ============================================================================
-const CreativeDept = {
-  async run(prompt) {
-    const settings = state.settings.creative;
-    if (settings.source !== 'local') {
-      const ctrl = new AbortController();
-      const tm = setTimeout(() => ctrl.abort(), 15000);
-      try {
-        let url = 'https://text.pollinations.ai/openai';
-        let headers = { 'Content-Type': 'application/json' };
-        let model = 'openai';
-        if (settings.source === 'custom' && settings.baseUrl) {
-          url = settings.baseUrl.replace(/\/$/, '') + '/chat/completions';
-          model = settings.model || 'gpt-4o-mini';
-          if (settings.apiKey) headers['Authorization'] = `Bearer ${settings.apiKey}`;
-        }
-        const res = await fetch(url, {
-          method: 'POST', headers,
-          body: JSON.stringify({
-            model,
-            messages: [
-              { role: 'system', content: 'Ты — Александра, креативный ассистент. Пиши на русском языке, в женском роде о себе, без эмодзи, кратко и выразительно.' },
-              { role: 'user', content: prompt }
-            ],
-            temperature: 0.85, max_tokens: 550
-          }),
-          signal: ctrl.signal
-        });
-        clearTimeout(tm);
-        if (res.ok) {
-          const d = await res.json();
-          const text = d?.choices?.[0]?.message?.content?.trim();
-          if (text) return { text, intent: 'creative', source: `Источник: ${settings.source === 'custom' ? model : 'открытая модель'}.`, widget: null };
-        }
-      } catch { clearTimeout(tm); }
-    }
-    const starts = ['Вот вариант, который я подготовила.', 'Предлагаю такой вариант.', 'Собрала для вас идею.'];
-    const cores = [
-      'Тишина хранит следы рассвета, а ветер перебирает строки.',
-      'Город просыпается медленно, оставляя свет на стекле.',
-      'Яркий образ рождается из простых слов и точного ритма.'
-    ];
-    const out = `${starts[Math.floor(Math.random()*starts.length)]} ${cores[Math.floor(Math.random()*cores.length)]}`;
-    return { text: out, intent: 'creative', source: 'Источник: локальный генератор.', widget: null };
-  }
-};
-
-const ImageDept = {
-  triggerTokens: new Set([
-    'нарисуй','нарисовать','сгенерируй','сгенерировать','рисуй','картинка','картинку','картинки',
-    'изображение','изображения','обложка','обложку','рисунок','портрет','пейзаж','иллюстрация','иллюстрацию','арт'
-  ]),
-  isIntent(tokens) {
-    if (!tokens.length) return false;
-    if (tokens.some(t => t.startsWith('нарис') || t.startsWith('сгенер') || t === 'рисуй')) return true;
-    const hasCreate = tokens.some(t => ['создай','сделай','покажи','сгенерируй'].includes(t));
-    const hasMedia = tokens.some(t => this.triggerTokens.has(t) || t.startsWith('картин') || t.startsWith('изображ') || t.startsWith('облож') || t.startsWith('рисун'));
-    return hasCreate && hasMedia;
-  },
-  extractPrompt(raw) {
-    let p = raw
-      .replace(/^(пожалуйста[,\s]+)?(нарисуй|сгенерируй|создай|сделай|покажи|рисуй)[,\s]+/i, '')
-      .replace(/\b(картинку|картинки|изображение|обложку|рисунок|арт|иллюстрацию)\b/gi, '')
-      .replace(/[?!.]/g, '')
-      .trim();
-    return p || 'minimalist dark abstract landscape';
-  },
-  async run(rawText) {
-    const prompt = this.extractPrompt(rawText);
-    const checked = await RussianCheckDept.check(prompt);
-    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(checked)}?width=1024&height=576&nologo=true`;
-    return {
-      text: `Сгенерировала изображение по запросу «${checked}». Оно останется на вашем устройстве и не сохраняется в облаке.`,
-      intent: 'image',
-      source: 'Источник: Pollinations.',
-      imageUrl: url,
-      widget: null
-    };
-  }
-};
-
-const JokeDept = {
-  localJokes: [
-    'Почему программисты путают Хэллоуин и Рождество? Потому что OCT 31 == DEC 25.',
-    'Заходит тестировщик в бар, заказывает 1 пиво, 0 пив, -1 пиво, 999999999 пив, кошку и чёрную дыру.',
-    'Есть два сложных момента в программировании: придумать имена переменным и инвалидация кэша.',
-    'Сколько нужно программистов, чтобы вкрутить лампочку? Ни одного, это аппаратная проблема.',
-    'Оптимист видит стакан наполовину полным. Пессимист — наполовину пустым. Программист — стакан размером в два раза больше, чем нужно.'
-  ],
-  isIntent(tokens) {
-    return tokens.some(t => t.includes('шут') || t.includes('анекдот') || t.includes('рассмеш') || t === 'пошути' || t === 'пошутм');
-  },
-  async run() {
-    try {
-      const ctrl = new AbortController();
-      const tm = setTimeout(() => ctrl.abort(), 4000);
-      const r = await fetch('https://official-joke-api.appspot.com/random_joke', { signal: ctrl.signal });
-      clearTimeout(tm);
-      if (r.ok) {
-        const d = await r.json();
-        if (d.setup && d.punchline) {
-          return { text: `Шутка: ${d.setup} ... ${d.punchline}`, intent: 'entertainment', source: 'Источник: Official Joke API.', widget: null, imageUrl: null };
-        }
-      }
-    } catch {}
-    const j = this.localJokes[Math.floor(Math.random() * this.localJokes.length)];
-    return { text: `Шутка: ${j}`, intent: 'entertainment', source: 'Источник: локальная база шуток.', widget: null, imageUrl: null };
-  }
-};
-
-const ExtraApiDept = {
-  async run(text, tokens) {
-    const t = text.toLowerCase();
-    if (tokens.some(x => x === 'qr' || x === 'куар' || x === 'qr-код')) {
-      const data = text.replace(/сделай|создай|qr|qr-код|куар/gi, '').trim() || 'https://github.com';
-      const url = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(data)}`;
-      return { text: 'QR-код готов. Он сформирован через открытый QR Server и остаётся на устройстве.', intent: 'api', source: 'Источник: QR Server.', imageUrl: url, widget: null };
-    }
-    if (tokens.some(x => x.includes('факт')) && tokens.some(x => x.includes('кот'))) {
-      try {
-        const r = await fetch('https://catfact.ninja/fact');
-        const d = await r.json();
-        if (d.fact) return { text: `Факт о кошках: ${d.fact}`, intent: 'entertainment', source: 'Источник: Cat Facts.', widget: null, imageUrl: null };
-      } catch {}
-      return { text: 'Не удалось получить факт из открытого источника.', intent: 'entertainment', source: null, widget: null, imageUrl: null };
-    }
-    return null;
-  }
-};
-
-// ============================================================================
-// 14. ГЛАВНЫЙ КОНВЕЙЕР
+// 10. ГЛАВНЫЙ КОНВЕЙЕР (всё обычное -> открытая модель)
 // ============================================================================
 const Pipeline = {
   setStep(stepText) {
@@ -1476,194 +1165,62 @@ const Pipeline = {
     if (chip) chip.textContent = stepText;
   },
 
-  hasAnyStem(tokens, stems) {
-    return tokens.some(tok => stems.some(st => tok.startsWith(st)));
-  },
-
-  looksLikeQuestionOrEntity(rawText, tokens) {
-    if (!tokens.length) return false;
-    if (/\?$/.test(rawText.trim())) return true;
-    const qWords = ['кто','что','где','когда','почему','зачем','как','сколько','какой','какая','какое','какие','чей','чья','чьё'];
-    if (qWords.includes(tokens[0])) return true;
-    const joined = tokens.join(' ');
-    const qPhrases = ['что такое','кто такой','кто такая','что значит','объясни','расскажи о','расскажи про','определение','википед','найди информацию','родился','родилась','дата рождения'];
-    if (qPhrases.some(p => joined.includes(p))) return true;
-    if (tokens.length <= 2 && !['привет','пока','спасибо','да','нет','ок','идея','идеи'].includes(tokens[0])) return true;
-    return false;
-  },
-
-  async run(rawText) {
+  async run(rawText, chat) {
     const memReply = MemoryDept.learn(rawText);
-    if (memReply) return { text: await RussianCheckDept.check(memReply), intent: 'memory', source: null, widget: null, imageUrl: null };
+    if (memReply) {
+      return { text: RussianClean.clean(memReply), intent: 'memory', source: null, widget: null, imageUrl: null };
+    }
 
-    const cleanedForClass = FillerCleaner.strip(rawText);
-    const workingText = cleanedForClass || rawText;
-    const tokens = TextTools.tokens(workingText);
+    const tokens = TextTools.tokens(rawText);
     const low = tokens.join(' ');
 
-    this.setStep('Триграммы → Классификация...');
-    await new Promise(r => setTimeout(r, 40));
-
-    // Контекстные уточнения
-    if (ContextDept.ctx.lastIntent === 'weather' && (tokens.includes('завтра') || tokens.includes('послезавтра') || tokens.includes('сегодня') || (tokens[0] === 'а' && tokens[1] === 'в'))) {
-      this.setStep('Отдел: Погода (уточнение)...');
-      const res = await WeatherDept.run(workingText, tokens);
-      this.setStep('Проверка RU...');
-      res.text = await RussianCheckDept.check(res.text);
-      return res;
-    }
-    if (ContextDept.ctx.lastIntent === 'currency' && tokens.some(t => ['евро','доллар','фунт','рубл','юань','рубль'].some(c => t.startsWith(c)))) {
-      this.setStep('Отдел: Валюты (уточнение)...');
-      const res = await CurrencyDept.run(workingText);
-      this.setStep('Проверка RU...');
-      res.text = await RussianCheckDept.check(res.text);
-      return res;
-    }
-
     // 1. Картинки
-    if (ImageDept.isIntent(tokens)) {
-      this.setStep('Отдел: Генерация изображений...');
-      const res = await ImageDept.run(workingText);
-      this.setStep('Проверка RU...');
-      res.text = await RussianCheckDept.check(res.text);
-      return res;
+    if (ImageDept.isIntent(tokens) && (tokens.some(t => t.startsWith('нарис') || t.startsWith('сгенер') || t === 'рисуй') || tokens.some(t => t.startsWith('картин') || t.startsWith('изображ') || t.startsWith('облож')))) {
+      this.setStep('Генерация изображения (Flux)...');
+      return await ImageDept.run(rawText);
     }
 
-    // 2. Шутки
-    if (JokeDept.isIntent(tokens)) {
-      this.setStep('Отдел: Шутки...');
-      const res = await JokeDept.run();
-      this.setStep('Проверка RU...');
-      res.text = await RussianCheckDept.check(res.text);
-      return res;
+    // 2. Погода
+    if (tokens.some(t => t.startsWith('погод') || t.startsWith('температур') || t.startsWith('дожд') || t.startsWith('снег') || t === 'ветер') || low.includes('на завтра') || low.includes('на 3 дня')) {
+      this.setStep('Погода (Open-Meteo)...');
+      return await WeatherDept.run(rawText, tokens);
     }
 
-    // 3. Креатив / идеи / стихи
-    if (this.hasAnyStem(tokens, ['стих','рассказ','истор','сказк','поздравлен','слоган','креатив']) ||
-        (tokens.length === 1 && ['идея','идеи'].includes(tokens[0])) ||
-        (tokens.some(t => ['напиши','сочини','придумай','создай'].includes(t)) && tokens.some(t => t.startsWith('иде') || t.startsWith('текст') || t.startsWith('письм')))) {
-      this.setStep('Отдел: Креативность...');
-      const prompt = (tokens.length === 1 && ['идея','идеи'].includes(tokens[0]))
-        ? 'Придумай 3 интересные идеи для проекта или занятия и кратко опиши каждую.'
-        : workingText;
-      const res = await CreativeDept.run(prompt);
-      this.setStep('Проверка RU...');
-      res.text = await RussianCheckDept.check(res.text);
-      return res;
+    // 3. Крипта
+    if (tokens.some(t => ['биткоин','btc','bitcoin','эфир','эфириум','eth','ethereum','тон','toncoin','солана','solana'].includes(t))) {
+      this.setStep('Криптовалюта (CoinGecko)...');
+      return await CryptoDept.run(tokens);
     }
 
-    // 4. Погода
-    if (this.hasAnyStem(tokens, ['погод','температур','дожд','ветер','снег','облач']) || low.includes('на завтра') || low.includes('на 3 дня')) {
-      this.setStep('Отдел: Погода...');
-      const res = await WeatherDept.run(workingText, tokens);
-      this.setStep('Проверка RU...');
-      res.text = await RussianCheckDept.check(res.text);
-      return res;
+    // 4. Валюты
+    if (tokens.some(t => t.startsWith('курс') || t.startsWith('валют') || t.startsWith('доллар') || t.startsWith('евро') || t.startsWith('рубл') || t.startsWith('фунт') || t.startsWith('юан'))) {
+      this.setStep('Курсы валют...');
+      return await CurrencyDept.run(rawText);
     }
 
-    // 5. Крипта
-    if (tokens.some(t => ['биткоин','btc','bitcoin','эфир','эфириум','ethereum','eth','тон','toncoin','солана','solana','sol','крипт','крипта'].includes(t))) {
-      this.setStep('Отдел: Криптовалюта...');
-      const res = await CryptoDept.run(tokens);
-      this.setStep('Проверка RU...');
-      res.text = await RussianCheckDept.check(res.text);
-      return res;
+    // 5. QR-код
+    if (tokens.some(t => t === 'qr' || t === 'куар' || t === 'qr-код')) {
+      this.setStep('QR-код...');
+      const data = rawText.replace(/сделай|создай|qr|qr-код|куар/gi, '').trim() || 'https://github.com';
+      const url = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=${encodeURIComponent(data)}`;
+      return { text: 'QR-код готов. Он сформирован через открытый QR Server и остаётся на устройстве.', intent: 'api', source: 'Источник: QR Server.', imageUrl: url, widget: null };
     }
 
-    // 6. Валюты
-    if (this.hasAnyStem(tokens, ['курс','валют','доллар','евро','рубл','фунт','юан','тенге','лира','франк']) && !low.includes('что такое')) {
-      this.setStep('Отдел: Валюты...');
-      const res = await CurrencyDept.run(workingText);
-      this.setStep('Проверка RU...');
-      res.text = await RussianCheckDept.check(res.text);
-      return res;
-    }
-
-    // 7. Перевод
-    if (this.hasAnyStem(tokens, ['перевед','перевод']) || tokens.includes('translate')) {
-      this.setStep('Отдел: Перевод...');
-      const res = await TranslateDept.run(workingText);
-      this.setStep('Проверка RU...');
-      res.text = await RussianCheckDept.check(res.text);
-      return res;
-    }
-
-    // 8. Википедия / даты
-    const joined = tokens.join(' ');
-    if (joined.includes('когда родил') || joined.includes('дата рожд') || joined.includes('день рожд') || joined.includes('год рожд') ||
-        joined.includes('что такое') || joined.includes('кто такой') || joined.includes('кто такая') || joined.includes('что значит') ||
-        joined.includes('расскажи о') || joined.includes('расскажи про') || joined.includes('объясни') || joined.includes('википед') || joined.includes('найди информацию')) {
-      this.setStep('Отдел: Поиск (Википедия)...');
-      const res = await SearchDept.run(workingText, tokens);
-      if (res) {
-        this.setStep('Проверка RU...');
-        res.text = await RussianCheckDept.check(res.text);
-        return res;
-      }
-    }
-
-    // 9. Рецепты и доп API
-    if (this.hasAnyStem(tokens, ['рецепт','приготов','блюдо','шутк','анекдот']) || tokens.includes('qr') || tokens.includes('куар') || (tokens.includes('факт') && tokens.includes('кот'))) {
-      this.setStep('Отдел: Доп. открытые API...');
-      if (this.hasAnyStem(tokens, ['рецепт','приготов','блюдо'])) {
-        try {
-          const r = await fetch('https://www.themealdb.com/api/json/v1/1/random.php');
-          const d = await r.json();
-          const meal = d?.meals?.[0];
-          if (meal) {
-            const text = `Нашла рецепт через TheMealDB: ${meal.strMeal} (${meal.strArea}). Категория: ${meal.strCategory}.`;
-            this.setStep('Проверка RU...');
-            return { text: await RussianCheckDept.check(text), intent: 'api', source: 'Источник: TheMealDB.', widget: null, imageUrl: null };
-          }
-        } catch {}
-      }
-      const extra = await ExtraApiDept.run(workingText, tokens);
-      if (extra) {
-        this.setStep('Проверка RU...');
-        extra.text = await RussianCheckDept.check(extra.text);
-        return extra;
-      }
-    }
-
-    // 10. База Instrukcia
-    const hit = InstrukciaDept.match(tokens);
-    if (hit) {
-      this.setStep('Отдел: База инструкции...');
-      this.setStep('Проверка RU...');
-      return { text: await RussianCheckDept.check(hit.answer), intent: hit.category || 'basic', source: null, widget: null, imageUrl: null };
-    }
-
-    // 11. Размышление / уточнение
-    if (ThoughtDept.isDeclarative(workingText, tokens)) {
-      this.setStep('Отдел: Анализ и уточнение...');
-      const followUp = ThoughtDept.generateFollowUp(workingText, tokens);
-      this.setStep('Проверка RU...');
-      return { text: await RussianCheckDept.check(followUp), intent: 'thought', source: null, widget: null, imageUrl: null };
-    }
-
-    // 12. Википедия для коротких запросов-сущностей
-    if (this.looksLikeQuestionOrEntity(rawText, tokens)) {
-      const wiki = await SearchDept.run(workingText, tokens);
-      if (wiki) {
-        this.setStep('Проверка RU...');
-        wiki.text = await RussianCheckDept.check(wiki.text);
-        return wiki;
-      }
-    }
-
-    // 13. Общий ответ
-    const generalPool = [
-      'Ага, поняла. Что ещё расскажете?',
-      'Поняла. Уточните, пожалуйста, что именно нужно сделать.',
-      'Приняла. Могу проверить погоду, курсы валют, сгенерировать картинку, перевести текст, пошутить или найти справку в Википедии.'
-    ];
-    const gen = generalPool[Math.floor(Math.random() * generalPool.length)];
-    return { text: await RussianCheckDept.check(gen), intent: 'general', source: null, widget: null, imageUrl: null };
+    // 6. ВСЁ ОСТАЛЬНОЕ -> в открытую модель (с контекстом диалога)
+    this.setStep('Открытая модель (LLM)...');
+    const llm = await LLMDept.ask(rawText, chat);
+    return {
+      text: llm.text,
+      intent: 'llm',
+      source: llm.source,
+      widget: null,
+      imageUrl: null
+    };
   }
 };
 
 // ============================================================================
-// 15. MARKDOWN + ВИДЖЕТЫ + UI
+// 11. MARKDOWN + ВИДЖЕТЫ + UI
 // ============================================================================
 const MarkdownRenderer = {
   render(text) {
@@ -1678,6 +1235,9 @@ const MarkdownRenderer = {
       const lines = b.split('\n');
       if (lines.every(l => /^[-*]\s+/.test(l.trim()))) {
         return '<ul>' + lines.map(l => `<li>${l.replace(/^[-*]\s+/, '')}</li>`).join('') + '</ul>';
+      }
+      if (lines.every(l => /^\d+[.)]\s+/.test(l.trim()))) {
+        return '<ol>' + lines.map(l => `<li>${l.replace(/^\d+[.)]\s+/, '')}</li>`).join('') + '</ol>';
       }
       return `<p>${b.replace(/\n/g, '<br>')}</p>`;
     }).join('');
@@ -1717,7 +1277,6 @@ function renderWidget(widget) {
           <div class="currency-pair">1 ${escapeHtml(widget.from)} → ${escapeHtml(widget.to)}</div>
           <div class="currency-rate">${escapeHtml(widget.rate)}</div>
         </div>
-        <div class="currency-sub">Данные носят справочный характер.</div>
       </div>`;
   }
   if (widget.type === 'crypto') {
@@ -1731,40 +1290,25 @@ function renderWidget(widget) {
         ${widget.change ? `<div class="currency-sub">Изменение за 24 часа: ${escapeHtml(widget.change)}%</div>` : ''}
       </div>`;
   }
-  if (widget.type === 'translation') {
-    return `
-      <div class="widget-box">
-        <div class="widget-title">Перевод · ${escapeHtml(widget.from)} → ${escapeHtml(widget.to)}</div>
-        <div class="trans-box">
-          <div class="trans-col">
-            <div class="trans-label">Оригинал</div>
-            <div class="trans-text">${escapeHtml(widget.original)}</div>
-          </div>
-          <div class="trans-col">
-            <div class="trans-label">Перевод</div>
-            <div class="trans-text">${escapeHtml(widget.translated)}</div>
-          </div>
-        </div>
-      </div>`;
-  }
   return '';
 }
 
 let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
-  theme: 'dark',
+  theme: 'newyear',
   activeChatId: 'welcome',
   chats: [],
   settings: {
-    creative: { source: 'pollinations', baseUrl: '', apiKey: '', model: 'openai/gpt-4o-mini' },
-    autoSpeak: true
+    autoSpeak: false,
+    customLLM: { baseUrl: '', apiKey: '', model: 'gpt-4o-mini' }
   }
 };
 if (!state.settings) state.settings = {};
-if (!state.settings.creative) state.settings.creative = { source: 'pollinations', baseUrl: '', apiKey: '', model: 'openai/gpt-4o-mini' };
-if (typeof state.settings.autoSpeak === 'undefined') state.settings.autoSpeak = true;
+if (!state.settings.customLLM) state.settings.customLLM = { baseUrl: '', apiKey: '', model: 'gpt-4o-mini' };
 
 const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 const escapeHtml = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let isBusy = false;
 
 function setTheme(t) {
   state.theme = t;
@@ -1801,16 +1345,16 @@ function renderMain() {
     $('#topbarTitle').textContent = 'Новый диалог';
     box.innerHTML = `
       <div class="welcome">
-        <span class="welcome-eyebrow">Ассистент Александра · v3.5 · голос 2.3×</span>
-        <h1 class="welcome-title">Чем помочь?</h1>
-        <p class="welcome-desc">Триграммы со стеммингом, диалоговый контекст, виджеты погоды и валют, генерация картинок, творчество, шутки, Википедия и голосовое управление.</p>
+        <span class="welcome-eyebrow">Ассистент Александра · Новый год · открытая LLM</span>
+        <h1 class="welcome-title">С наступающим! Чем помочь?</h1>
+        <p class="welcome-desc">Любой обычный вопрос уходит в открытую модель, а погода, валюты, крипта и картинки работают через открытые API и виджеты. Голос — женский, 2.3×.</p>
         <div class="cards-grid">
-          <button class="prompt-card" data-prompt="Привет"><div class="prompt-card-text">Привет</div><div class="prompt-card-meta"><span>Instrukcia</span><span>База</span></div></button>
-          <button class="prompt-card" data-prompt="Нарисуй горы"><div class="prompt-card-text">Нарисуй горы</div><div class="prompt-card-meta"><span>Pollinations</span><span>Картинка</span></div></button>
-          <button class="prompt-card" data-prompt="Пошути"><div class="prompt-card-text">Пошути</div><div class="prompt-card-meta"><span>Joke</span><span>Развлечение</span></div></button>
-          <button class="prompt-card" data-prompt="Идея"><div class="prompt-card-text">Идея</div><div class="prompt-card-meta"><span>Креатив</span><span>Идеи</span></div></button>
-          <button class="prompt-card" data-prompt="Когда родился Путин?"><div class="prompt-card-text">Когда родился Путин?</div><div class="prompt-card-meta"><span>Википедия</span><span>Факт</span></div></button>
+          <button class="prompt-card" data-prompt="Привет! Как дела?"><div class="prompt-card-text">Привет! Как дела?</div><div class="prompt-card-meta"><span>LLM</span><span>Чат</span></div></button>
+          <button class="prompt-card" data-prompt="Нарисуй заснеженные горы и северное сияние"><div class="prompt-card-text">Нарисуй заснеженные горы и сияние</div><div class="prompt-card-meta"><span>Flux</span><span>Картинка</span></div></button>
+          <button class="prompt-card" data-prompt="Напиши новогоднюю шутку"><div class="prompt-card-text">Напиши новогоднюю шутку</div><div class="prompt-card-meta"><span>LLM</span><span>Юмор</span></div></button>
           <button class="prompt-card" data-prompt="Какая погода в Тамбове на 3 дня?"><div class="prompt-card-text">Погода в Тамбове на 3 дня</div><div class="prompt-card-meta"><span>Open-Meteo</span><span>Виджет</span></div></button>
+          <button class="prompt-card" data-prompt="Сколько букв в слове ёж?"><div class="prompt-card-text">Сколько букв в слове ёж?</div><div class="prompt-card-meta"><span>LLM</span><span>Вопрос</span></div></button>
+          <button class="prompt-card" data-prompt="Сочини короткое новогоднее стихотворение"><div class="prompt-card-text">Новогоднее стихотворение</div><div class="prompt-card-meta"><span>LLM</span><span>Творчество</span></div></button>
         </div>
       </div>`;
     box.querySelectorAll('[data-prompt]').forEach(el => el.onclick = () => {
@@ -1828,7 +1372,8 @@ function renderMain() {
     const widgetHtml = renderWidget(m.widget);
     const imgHtml = m.imageUrl ? `
       <div class="msg-image-wrap">
-        <img class="msg-image" src="${m.imageUrl}" alt="Сгенерированное изображение">
+        <img class="msg-image" src="${m.imageUrl}" data-fallback="${m.fallbackImageUrl || ''}" alt="Сгенерированное изображение"
+             onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){this.src=this.dataset.fallback;}else{this.style.display='none';}">
         <div class="msg-actions">
           <a class="action-btn" href="${m.imageUrl}" target="_blank" rel="noopener noreferrer">
             <svg class="svg-icon" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
@@ -1886,6 +1431,7 @@ function renderMain() {
   });
 
   box.querySelectorAll('.regen-btn').forEach(btn => btn.onclick = async () => {
+    if (isBusy) return;
     TTSDept.stop();
     const idx = Number(btn.dataset.idx);
     const prevUser = [...chat.messages.slice(0, idx)].reverse().find(x => x.role === 'user');
@@ -1899,38 +1445,61 @@ function renderMain() {
 }
 
 async function runPipelineAndPush(chat, text) {
+  if (isBusy) return;
+  isBusy = true;
+  const sendBtn = $('#sendBtn');
+  if (sendBtn) sendBtn.disabled = true;
   TTSDept.stop();
+
   const container = $('#viewContainer');
   const loading = document.createElement('div');
   loading.className = 'pipeline-live';
-  loading.innerHTML = `<span class="pulse-dot"></span><span>Триграммы → Классификация → Отдел → Проверка RU...</span>`;
+  loading.innerHTML = `<span class="pulse-dot"></span><span>Обрабатываю запрос...</span>`;
   container.appendChild(loading);
   scrollToBottom();
 
-  const result = await Pipeline.run(text);
-  loading.remove();
+  try {
+    const result = await Pipeline.run(text, chat);
+    const msg = {
+      role: 'assistant',
+      text: result.text,
+      intent: result.intent,
+      source: result.source,
+      widget: result.widget || null,
+      imageUrl: result.imageUrl || null,
+      fallbackImageUrl: result.fallbackImageUrl || null
+    };
+    chat.messages.push(msg);
+    save();
+  } catch (err) {
+    chat.messages.push({
+      role: 'assistant',
+      text: 'Произошла ошибка при обработке запроса. Попробуйте ещё раз.',
+      intent: 'error',
+      source: null,
+      widget: null,
+      imageUrl: null
+    });
+    save();
+  } finally {
+    loading.remove();
+    isBusy = false;
+    if (sendBtn) sendBtn.disabled = false;
+    renderMain();
+    Pipeline.setStep('Открытая модель + открытые API');
 
-  const msg = {
-    role: 'assistant',
-    text: result.text,
-    intent: result.intent,
-    source: result.source,
-    widget: result.widget,
-    imageUrl: result.imageUrl
-  };
-  chat.messages.push(msg);
-  save(); renderMain();
-
-  if (state.settings.autoSpeak && msg.text) {
-    const btns = document.querySelectorAll('.speak-msg-btn');
-    const lastBtn = btns[btns.length - 1];
-    TTSDept.speak(msg.text, lastBtn);
+    if (state.settings.autoSpeak) {
+      const last = chat.messages[chat.messages.length - 1];
+      if (last && last.role === 'assistant' && last.text) {
+        const btns = document.querySelectorAll('.speak-msg-btn');
+        TTSDept.speak(last.text, btns[btns.length - 1] || null);
+      }
+    }
   }
-
-  Pipeline.setStep('Триграммы → Классификация → Отдел → Проверка RU');
 }
 
 async function sendMessage() {
+  if (isBusy) return;
   const input = $('#promptInput');
   const text = input.value.trim();
   if (!text) return;
@@ -1967,59 +1536,41 @@ function closeDrawer() {
 }
 
 function showSettings() {
-  const c = state.settings.creative;
-  openDrawer('Настройки и память', `
+  const c = state.settings.customLLM;
+  openDrawer('Настройки', `
     <div class="setting-group">
-      <strong style="font-size:18px">Голос и озвучка (2.3×)</strong>
+      <strong style="font-size:18px">Голос (2.3×, русский женский)</strong>
       <div class="checkbox-row">
         <input type="checkbox" id="autoSpeakCheck" ${state.settings.autoSpeak ? 'checked' : ''}>
-        <label for="autoSpeakCheck">Автоматически озвучивать ответы Александры</label>
+        <label for="autoSpeakCheck">Автоматически озвучивать ответы</label>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn-secondary" id="testVoiceBtn">Проверить женский голос 2.3×</button>
-        <button class="btn-secondary" id="stopVoiceBtn">Остановить озвучку</button>
+        <button class="btn-secondary" id="testVoiceBtn">Проверить голос 2.3×</button>
+        <button class="btn-secondary" id="stopVoiceBtn">Остановить</button>
       </div>
       <div class="pipeline-info" style="font-size:14px">
-        Схема: StreamElements Polly Tatyana → Google TTS → системный синтез. Скорость 2.3×.
+        Голос: Tatyana (StreamElements) → Google TTS → системный ru-RU. Скорость 2.3×.
       </div>
     </div>
 
     <div class="setting-group">
-      <strong style="font-size:18px">Креативная модель (для стихов/текстов)</strong>
+      <strong style="font-size:18px">Своя открытая модель (опционально)</strong>
       <div class="field">
-        <label>Источник</label>
-        <select id="setCreativeSource">
-          <option value="pollinations" ${c.source === 'pollinations' ? 'selected' : ''}>Pollinations (бесплатно, без ключа)</option>
-          <option value="custom" ${c.source === 'custom' ? 'selected' : ''}>Свой OpenAI-совместимый URL</option>
-          <option value="local" ${c.source === 'local' ? 'selected' : ''}>Только локальный офлайн-генератор</option>
-        </select>
+        <label>Base URL (OpenAI-совместимый, например Ollama/OpenRouter/Groq)</label>
+        <input id="setLLMUrl" value="${escapeHtml(c.baseUrl)}" placeholder="https://api.openai.com/v1">
       </div>
       <div class="field">
-        <label>Base URL (для custom)</label>
-        <input id="setCreativeUrl" value="${escapeHtml(c.baseUrl)}" placeholder="https://api.openai.com/v1">
-      </div>
-      <div class="field">
-        <label>API Key (хранится только в localStorage)</label>
-        <input id="setCreativeKey" type="password" value="${escapeHtml(c.apiKey)}" placeholder="sk-...">
+        <label>API Key (только localStorage)</label>
+        <input id="setLLMKey" type="password" value="${escapeHtml(c.apiKey)}" placeholder="sk-...">
       </div>
       <div class="field">
         <label>Модель</label>
-        <input id="setCreativeModel" value="${escapeHtml(c.model)}" placeholder="gpt-4o-mini">
+        <input id="setLLMModel" value="${escapeHtml(c.model)}" placeholder="gpt-4o-mini">
       </div>
-      <button class="btn-secondary" id="saveCreativeBtn">Сохранить настройки модели</button>
-    </div>
-
-    <div class="setting-group">
-      <strong style="font-size:18px">Своя пара в Instrukcia</strong>
-      <div class="field">
-        <label>Вопрос / триггер</label>
-        <input id="newRuleQ" placeholder="Например: расскажи анекдот">
+      <button class="btn-secondary" id="saveLLMBtn">Сохранить модель</button>
+      <div class="pipeline-info" style="font-size:14px">
+        Если поле Base URL пустое — используется бесплатный открытый Pollinations (openai-fast / openai).
       </div>
-      <div class="field">
-        <label>Ответ Александры</label>
-        <input id="newRuleA" placeholder="Например: Анекдоты лучше брать из открытого API...">
-      </div>
-      <button class="btn-secondary" id="addRuleBtn">Добавить в базу</button>
     </div>
 
     <div class="setting-group">
@@ -2033,8 +1584,7 @@ function showSettings() {
     </div>
 
     <div class="pipeline-info">
-      <strong>Память:</strong> имя — ${escapeHtml(MemoryDept.facts.userName || 'не задано')}, город — ${escapeHtml(MemoryDept.facts.userCity || 'не задано')}.<br>
-      <strong>Тем в Instrukcia:</strong> ${InstrukciaDept.topics.length}
+      <strong>Память:</strong> имя — ${escapeHtml(MemoryDept.facts.userName || 'не задано')}, город — ${escapeHtml(MemoryDept.facts.userCity || 'не задано')}.
     </div>
   `, () => {
     $('#autoSpeakCheck').onchange = (e) => {
@@ -2042,27 +1592,16 @@ function showSettings() {
       save();
     };
     $('#testVoiceBtn').onclick = () => {
-      TTSDept.speak('Привет. Я Александра. Голос работает на скорости два и три десятых.');
+      TTSDept.speak('Привет! Я Александра. Новогодний голос работает на скорости два и три десятых.');
     };
     $('#stopVoiceBtn').onclick = () => TTSDept.stop();
-    $('#saveCreativeBtn').onclick = () => {
-      state.settings.creative = {
-        source: $('#setCreativeSource').value,
-        baseUrl: $('#setCreativeUrl').value.trim(),
-        apiKey: $('#setCreativeKey').value.trim(),
-        model: $('#setCreativeModel').value.trim() || 'gpt-4o-mini'
+    $('#saveLLMBtn').onclick = () => {
+      state.settings.customLLM = {
+        baseUrl: $('#setLLMUrl').value.trim(),
+        apiKey: $('#setLLMKey').value.trim(),
+        model: $('#setLLMModel').value.trim() || 'gpt-4o-mini'
       };
       save();
-      closeDrawer();
-    };
-    $('#addRuleBtn').onclick = async () => {
-      const q = $('#newRuleQ').value.trim();
-      const a = $('#newRuleA').value.trim();
-      if (!q || !a) return;
-      const custom = JSON.parse(localStorage.getItem(CUSTOM_RULES_KEY) || '[]');
-      custom.push({ question: q, answer: a });
-      localStorage.setItem(CUSTOM_RULES_KEY, JSON.stringify(custom));
-      await InstrukciaDept.init();
       closeDrawer();
     };
     $('#exportHistoryBtn').onclick = () => {
@@ -2098,7 +1637,7 @@ function showSettings() {
 }
 
 // ============================================================================
-// 16. ГОЛОСОВОЙ ВВОД (Web Speech API)
+// 12. ГОЛОСОВОЙ ВВОД
 // ============================================================================
 let recognition = null;
 let isRecording = false;
@@ -2116,35 +1655,19 @@ function initVoice() {
 
   recognition.onresult = (e) => {
     let transcript = '';
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      transcript += e.results[i][0].transcript;
-    }
+    for (let i = e.resultIndex; i < e.results.length; i++) transcript += e.results[i][0].transcript;
     const input = $('#promptInput');
     input.value = transcript.trim();
     autoResize();
     if (e.results[e.results.length - 1].isFinal) {
-      // Автоматически отправляем голосовой запрос
-      setTimeout(() => {
-        if (input.value.trim()) sendMessage();
-      }, 150);
+      setTimeout(() => { if (input.value.trim()) sendMessage(); }, 120);
     }
   };
-
-  recognition.onerror = () => {
-    isRecording = false;
-    btn.classList.remove('recording');
-  };
-
-  recognition.onend = () => {
-    isRecording = false;
-    btn.classList.remove('recording');
-  };
+  recognition.onerror = () => { isRecording = false; btn.classList.remove('recording'); };
+  recognition.onend = () => { isRecording = false; btn.classList.remove('recording'); };
 
   btn.onclick = () => {
-    if (isRecording) {
-      try { recognition.stop(); } catch {}
-      return;
-    }
+    if (isRecording) { try { recognition.stop(); } catch {} return; }
     TTSDept.stop();
     try {
       recognition.start();
@@ -2158,7 +1681,7 @@ function initVoice() {
 }
 
 // ============================================================================
-// 17. СОБЫТИЯ
+// 13. СОБЫТИЯ
 // ============================================================================
 $('#sendBtn').onclick = sendMessage;
 $('#promptInput').oninput = autoResize;
@@ -2191,7 +1714,7 @@ $('#clearChatBtn').onclick = () => {
 $('#chatSearchInput').oninput = renderChatList;
 $('#collapseSidebarBtn').onclick = () => $('#app').classList.toggle('sidebar-collapsed');
 $('#openSidebarBtn').onclick = () => $('#app').classList.toggle('mobile-sidebar-open');
-$('#themeToggleBtn').onclick = () => setTheme(state.theme === 'dark' ? 'light' : 'dark');
+$('#themeToggleBtn').onclick = () => setTheme(state.theme === 'newyear' ? 'light' : 'newyear');
 $('#openSettingsBtn').onclick = showSettings;
 $('#closeDrawerBtn').onclick = closeDrawer;
 $('#backdrop').onclick = () => { closeDrawer(); $('#app').classList.remove('mobile-sidebar-open'); };
@@ -2200,8 +1723,7 @@ window.dispatchEvent(new Event('resize'));
 
 (async function init() {
   MemoryDept.load();
-  setTheme(state.theme || 'dark');
-  await InstrukciaDept.init();
+  setTheme(state.theme || 'newyear');
   initVoice();
   renderChatList();
   renderMain();
